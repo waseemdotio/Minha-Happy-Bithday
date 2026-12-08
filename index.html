@@ -201,49 +201,88 @@ h1 b{line-height:1.1}
 <style id="officeloc-css">
 /* ===== Office distance (location) screen: QR scan ke baad ek baar, phir gift box ===== */
 #ol{position:fixed;inset:0;z-index:120;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;
-  background:rgba(60,15,80,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .6s}
+  background:radial-gradient(circle at 18% 8%,rgba(255,95,162,.55),transparent 52%),radial-gradient(circle at 88% 92%,rgba(77,210,255,.45),transparent 52%),rgba(38,10,70,.93);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .6s}
 #ol.gone{opacity:0;pointer-events:none}
-.ol-card{max-width:760px;margin:0 auto;padding:18px 16px 16px;border-radius:20px;text-align:left;
-  background:linear-gradient(160deg,#4a1a73,#8e1f6a);border:1px solid rgba(255,198,92,.5);box-shadow:0 20px 60px rgba(0,0,0,.55)}
-.ol-title{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:1.5rem;color:var(--gold)}
-.ol-dest{font-size:.82rem;line-height:1.4;opacity:.85;margin-bottom:12px}
+.ol-card{max-width:760px;margin:0 auto;padding:18px 16px 16px;border-radius:22px;text-align:left;position:relative;
+  background:linear-gradient(160deg,#5127c9 0%,#c2268f 58%,#ff7a2f 115%);border:2px solid rgba(255,225,120,.85);
+  box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 46px rgba(255,95,162,.45)}
+.ol-title{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:1.7rem;
+  background:linear-gradient(90deg,#ffe14d,#ff7ac6,#7dd3ff,#9dffb0,#ffe14d);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titleShift 5s linear infinite}
+@keyframes titleShift{to{background-position:220% 0}}
+.ol-dest{font-size:1rem;font-weight:700;line-height:1.4;color:#fff;margin-bottom:12px;text-shadow:0 2px 10px rgba(80,0,90,.6)}
 #ol-msg{min-height:1.2em;font-size:.9rem;margin:6px 0}
-#ol-msg.err{color:#ffb4b4}
-.ol-help{display:none;margin:8px 0;background:rgba(255,198,92,.14);border:1px solid rgba(255,198,92,.5);border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.55}
+#ol-msg.err{color:#ffe0e0;background:rgba(200,30,60,.55);border-radius:10px;padding:6px 10px}
+.ol-help{display:none;margin:8px 0;background:rgba(255,225,120,.2);border:1px solid rgba(255,225,120,.7);border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.55}
 .ol-help ol{margin:6px 0 0 18px;padding:0}
 .ol-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.ol-box{flex:1;min-width:96px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 6px;text-align:center}
-.ol-box b{display:block;font-size:1.45rem;color:var(--gold)}
-.ol-box span{font-size:.72rem;opacity:.85}
-#ol-addr{font-size:.85rem;margin:12px 0 0;white-space:pre-line;line-height:1.45}
-#ol-map{height:min(380px,46svh);min-height:240px;border-radius:14px;margin-top:12px;border:1px solid rgba(255,255,255,.3);position:relative;z-index:0;isolation:isolate}
-.ol-tip{font-size:.74rem;opacity:.8;margin-top:8px}
+.ol-box{flex:1;min-width:104px;border-radius:14px;padding:11px 8px;text-align:center;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)}
+.ol-box.bx1{background:linear-gradient(135deg,#12c2b0,#2d8cff)}
+.ol-box.bx2{background:linear-gradient(135deg,#ff2d95,#ff8a1f)}
+.ol-box.bx3{background:linear-gradient(135deg,#8e5bff,#ff5fa2)}
+.ol-box b{display:block;font-size:clamp(1.05rem,4.6vw,1.5rem);line-height:1.2;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ol-box span{display:block;font-size:.72rem;opacity:.95;margin-top:3px}
+.ol-mapwrap{position:relative;margin-top:12px}
+#ol-map{height:min(420px,50svh);min-height:260px;border-radius:16px;border:2px solid rgba(255,255,255,.55);position:relative;z-index:0;isolation:isolate;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ol-hud{display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:900;padding:8px 12px 9px;border-radius:14px;color:#fff;font-size:.82rem;font-weight:700;
+  background:rgba(48,12,86,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,225,120,.6);pointer-events:none}
+.ol-hud-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+.ol-hud-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff2d6f,#ffd23f,#2ec4b6,#4dd2ff,#7b6cff)}
+.ol-tip{font-size:.8rem;margin-top:10px;color:#fff;font-weight:700;text-align:center}
 .ol-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.ol-btn{font:inherit;font-weight:700;font-size:.95rem;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;color:#3a1060;background:linear-gradient(135deg,#ffd978,#ffb347)}
-.ol-btn.ghost{background:none;color:var(--cream);border:1px solid rgba(255,244,230,.45);font-weight:400}
+.ol-btn{font:inherit;font-weight:700;font-size:.95rem;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;color:#3a1060;background:linear-gradient(135deg,#ffe14d,#ff9f1c);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ol-btn.ghost{background:none;color:var(--cream);border:1px solid rgba(255,244,230,.55);font-weight:400;box-shadow:none}
 .ol-btn:disabled{opacity:.6;cursor:default}
-.ol-dist-label{background:#1a73e8;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:13px;padding:4px 10px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.ol-dist-label:before{display:none}
-.ol-office-label{background:#e53935;color:#fff;border:0;border-radius:6px;font-weight:600;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ol-office-label{background:linear-gradient(135deg,#ff2d6f,#ff8a1f);color:#fff;border:0;border-radius:8px;font-weight:700;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .ol-office-label:before{display:none}
-.firefly{filter:drop-shadow(0 0 5px #ffd54a) drop-shadow(0 0 11px #ffb300);animation:ffFlow 1.1s linear infinite}
-@keyframes ffFlow{to{stroke-dashoffset:-16}}
-.trail-line{filter:drop-shadow(0 0 6px rgba(26,115,232,.75))}
-.pg-rot{width:56px;height:36px;transform-origin:50% 50%;will-change:transform}
-.pg-bob{width:56px;height:36px;animation:pgBob .75s ease-in-out infinite alternate;filter:drop-shadow(0 8px 5px rgba(0,0,0,.35))}
+.ol-me-label{background:linear-gradient(135deg,#12c2b0,#2d8cff);color:#fff;border:0;border-radius:8px;font-weight:700;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ol-me-label:before{display:none}
+.ol-me{position:relative;width:22px;height:22px}
+.ol-me:before,.ol-me:after{content:"";position:absolute;border-radius:50%}
+.ol-me:before{inset:4px;background:#12c2b0;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.ol-me:after{inset:0;border:2px solid #12c2b0;animation:mePulse 1.6s ease-out infinite}
+@keyframes mePulse{from{transform:scale(.6);opacity:1}to{transform:scale(2.2);opacity:0}}
+
+/* ---- route: rangeen behti hui roshni ---- */
+.dots{filter:drop-shadow(0 0 4px rgba(255,255,255,.95));animation:flow30 1.1s linear infinite}
+.dots.d2{animation-delay:-.37s}.dots.d3{animation-delay:-.73s}
+@keyframes flow30{to{stroke-dashoffset:-30}}
+.flow2{animation:flow12 .8s linear infinite}
+@keyframes flow12{to{stroke-dashoffset:-12}}
+.trail-line{filter:drop-shadow(0 0 7px rgba(255,45,149,.85))}
+
+/* ---- kabootar: party hat + rangeen par + balloons + "Happy Birthday" tag + cake ---- */
+.pg-wrap{position:relative;width:140px;height:212px;transform:scale(.74);transform-origin:70px 70px}
+.pg-balloons{position:absolute;left:0;top:0;display:block;overflow:visible}
+.bl{transform-box:fill-box;transform-origin:50% 100%;animation:blSway 1.9s ease-in-out infinite alternate}
+.bl.b2{animation-delay:-.6s}.bl.b3{animation-delay:-1.2s}
+@keyframes blSway{from{transform:rotate(-5deg) translateY(-1px)}to{transform:rotate(5deg) translateY(2px)}}
+.pg-rot{position:absolute;left:34px;top:47px;width:72px;height:46px;transform-origin:50% 50%;will-change:transform}
+.pg-bob{width:72px;height:46px;animation:pgBob .75s ease-in-out infinite alternate;filter:drop-shadow(0 8px 5px rgba(0,0,0,.35))}
 .pg-bob svg{overflow:visible;display:block}
 @keyframes pgBob{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
 .pg-wing{transform-box:fill-box;transform-origin:100% 100%;animation:pgFlap .42s ease-in-out infinite alternate}
-.pg-wing.back{animation-delay:-.21s;opacity:.85}
+.pg-wing.back{animation-delay:-.21s;opacity:.9}
 @keyframes pgFlap{from{transform:rotate(-40deg) scaleY(1.08)}to{transform:rotate(24deg) scaleY(.68)}}
-.pg-letter{transform-box:fill-box;transform-origin:0% 0%;animation:ltSwing .7s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
-@keyframes ltSwing{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
-.delivered .pg-letter{opacity:0;animation:none;transform:translateY(16px) rotate(35deg)}
+.pg-cargoBox{position:absolute;left:0;top:84px;width:140px;height:128px;transform-origin:70px 0;animation:cargoSwing 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 6px 5px rgba(0,0,0,.32))}
+.pg-cargoBox svg{display:block;overflow:visible}
+@keyframes cargoSwing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .17s ease-in-out infinite alternate}
+.flame.f2{animation-delay:-.08s}.flame.f3{animation-delay:-.12s}
+@keyframes flick{from{transform:scale(1,1) rotate(-4deg)}to{transform:scale(.86,1.22) rotate(4deg)}}
 .landed .pg-bob{animation:none}
 .landed .pg-wing{animation:none;transform:rotate(16deg) scaleY(.78)}
+.landed .pg-cargoBox{animation:cargoDone 1.4s ease-out forwards}
+@keyframes cargoDone{0%{transform:rotate(-8deg) scale(1)}35%{transform:rotate(6deg) scale(1.22)}65%{transform:rotate(-3deg) scale(1.1)}100%{transform:rotate(0) scale(1.14)}}
 .pin-pop{transform-origin:50% 100%;animation:pinPop .85s ease-out}
 @keyframes pinPop{0%{transform:scale(1)}35%{transform:scale(1.28) translateY(-7px)}65%{transform:scale(.94)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.firefly,.pg-bob,.pg-wing,.pg-letter,.pin-pop{animation:none}}
+
+/* ---- confetti (kabootar ke peechhe aur office par pahunchte hi dhamaka) ---- */
+.cf{display:block;width:7px;height:10px;background:var(--c);border-radius:2px;animation:cfFly 1.4s ease-out forwards}
+.cf.o{width:8px;height:8px;border-radius:50%}
+.cf.em{width:auto;height:auto;background:none;font-size:17px;line-height:1;animation-duration:1.9s}
+@keyframes cfFly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dots,.flow2,.pg-bob,.pg-wing,.pg-cargoBox,.bl,.flame,.pin-pop,.ol-title,.ol-me:after,.cf{animation:none}}
 </style>
 </head>
 <body>
@@ -279,9 +318,9 @@ h1 b{line-height:1.1}
     <div class="ol-dest">🎉 Happy Birthday Minha Fatima 🎉</div>
     <div id="ol-msg"></div>
     <div class="ol-row" id="ol-stats" aria-live="polite">
-      <div class="ol-box"><b id="ol-office-distance">--</b><span>Office Distance</span></div>
-      <div class="ol-box"><b id="ol-road-distance">--</b><span>Road Distance</span></div>
-      <div class="ol-box"><b id="ol-travel-time">--</b><span>Travel Time</span></div>
+      <div class="ol-box bx1"><b id="ol-office-distance">--</b><span id="ol-office-sub">Seedhi Distance</span></div>
+      <div class="ol-box bx2"><b id="ol-road-distance">--</b><span id="ol-road-sub">Road Distance</span></div>
+      <div class="ol-box bx3"><b id="ol-travel-time">--</b><span>Travel Time (by road)</span></div>
     </div>
     <div class="ol-help" id="ol-help">
       <b>Location block hai. Is tarah allow karein:</b>
@@ -292,7 +331,10 @@ h1 b{line-height:1.1}
       </ol>
       <div style="margin-top:6px"><b>Ya phir:</b> neeche map par apni jagah par <b>click</b> kar dein.</div>
     </div>
-    <div id="ol-map"></div>
+    <div class="ol-mapwrap">
+      <div id="ol-map"></div>
+      <div class="ol-hud" id="ol-hud"><div id="ol-hud-txt">🕊️ ...</div><div class="ol-hud-bar"><i id="ol-hud-fill"></i></div></div>
+    </div>
     <div class="ol-tip">🕊️ From Waseem Nawaz &nbsp; ❤️ &nbsp; 🎂 Happy Birthday Minha Fatima</div>
     <div class="ol-actions">
       <button type="button" class="ol-btn" id="ol-next">Gift box kholein 🎁</button>
@@ -321,6 +363,7 @@ const OfficeLoc = (function(){
   var started = false, finished = false, onDone = null, autoTimer = null;
   var $ = function(id){ return document.getElementById(id); };
   var map = null, routeLayer = null, meMarker = null, officeMarker = null, anim = null;
+  var CONFETTI = ["#ff2d6f", "#ffd23f", "#4dd2ff", "#7b6cff", "#2ec4b6", "#ff9f1c", "#ffffff"];
 
   function setMsg(t, err){ var m = $("ol-msg"); m.textContent = t; m.className = err ? "err" : ""; }
 
@@ -328,6 +371,17 @@ const OfficeLoc = (function(){
     var r = 6371, rad = Math.PI / 180, dLat = (c - a) * rad, dLon = (d - b) * rad;
     var x = Math.sin(dLat/2)**2 + Math.cos(a*rad) * Math.cos(c*rad) * Math.sin(dLon/2)**2;
     return r * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+
+  /* ---------- Exact distance aur waqt ka format ---------- */
+  function fmtKm(km){ return km.toFixed(2) + " km"; }
+  function fmtM(m){ return Math.round(m).toLocaleString("en-US") + " m"; }
+  function fmtDur(s){
+    s = Math.max(0, Math.round(s));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if(h) return h + " hr " + m + " min " + sec + " sec";
+    if(m) return m + " min " + sec + " sec";
+    return sec + " sec";
   }
 
   function getJson(url, ms){
@@ -357,7 +411,8 @@ const OfficeLoc = (function(){
     return getJson("https://router.project-osrm.org/route/v1/driving/" + lng + "," + lat + ";" + DEST[1] + "," + DEST[0] + "?overview=full&geometries=geojson", 12000)
       .then(function(r){
         if(r && r.code === "Ok" && r.routes && r.routes[0]){
-          return {road: Math.round(r.routes[0].distance / 10) / 100, mins: Math.round(r.routes[0].duration / 60), geometry: r.routes[0].geometry};
+          var rt = r.routes[0];
+          return {meters: rt.distance, secs: rt.duration, geometry: rt.geometry};
         }
         return null;
       });
@@ -367,36 +422,99 @@ const OfficeLoc = (function(){
   function initMap(){
     if(map || typeof L === "undefined") return;
     map = L.map("ol-map").setView(DEST, 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {subdomains: "abcd", maxZoom: 19, attribution: "&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map);
     var pinIcon = L.divIcon({
       className: "",
-      html: '<svg width="38" height="50" viewBox="0 0 38 50" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><path d="M19 49C19 49 3 29.5 3 18.5a16 16 0 0 1 32 0C35 29.5 19 49 19 49z" fill="#e53935" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="18.5" r="6.5" fill="#fff"/></svg>',
-      iconSize: [38, 50], iconAnchor: [19, 49], popupAnchor: [0, -46], tooltipAnchor: [20, -28]
+      html: '<svg width="42" height="54" viewBox="0 0 38 50" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><defs><linearGradient id="olPinG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d95"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs><path d="M19 49C19 49 3 29.5 3 18.5a16 16 0 0 1 32 0C35 29.5 19 49 19 49z" fill="url(#olPinG)" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="18.5" r="9.5" fill="#fff"/><text x="19" y="22.6" font-size="12" text-anchor="middle">\uD83C\uDF82</text></svg>',
+      iconSize: [42, 54], iconAnchor: [21, 53], popupAnchor: [0, -50], tooltipAnchor: [22, -30]
     });
     officeMarker = L.marker(DEST, {icon: pinIcon, zIndexOffset: 1000}).addTo(map);
     officeMarker.bindTooltip("Happy Birthday Minha Fatima", {permanent: true, direction: "right", className: "ol-office-label"});
-    officeMarker.bindPopup("<b>Happy Birthday Minha Fatima 🎂</b>");
+    officeMarker.bindPopup("<b>Happy Birthday Minha Fatima \uD83C\uDF82</b>");
     // location block ho to map par click karke apni jagah chun saken
     map.on("click", function(e){ if(!finished) sendPosition(e.latlng.lat, e.latlng.lng, null); });
   }
 
-  var dot = function(c){ return L.divIcon({className: "", html: '<div style="width:18px;height:18px;border-radius:50%;background:' + c + ';border:3px solid #fff;box-shadow:0 0 0 2px ' + c + ',0 2px 8px rgba(0,0,0,.4)"></div>', iconSize: [18, 18], iconAnchor: [9, 9]}); };
+  var meIcon = function(){ return L.divIcon({className: "", html: '<div class="ol-me"></div>', iconSize: [22, 22], iconAnchor: [11, 11]}); };
 
-  /* ---------- Kabootar ---------- */
-  var PIGEON_SVG = '<svg viewBox="0 0 64 40" width="56" height="36" aria-hidden="true">' +
-    '<path class="pg-wing back" d="M30 19C24 3 9 1 3 7C12 9 21 13 30 19Z" fill="#7f8ba0" stroke="#5f6b80" stroke-width=".8"/>' +
-    '<path d="M13 21L1 15L3 22L1 29L14 25Z" fill="#8995aa" stroke="#5f6b80" stroke-width=".8"/>' +
-    '<ellipse cx="30" cy="23" rx="19" ry="9.5" fill="#a9b4c6" stroke="#7d899e" stroke-width=".8"/>' +
-    '<ellipse cx="33" cy="26" rx="13" ry="5.8" fill="#dfe5ef"/>' +
-    '<path d="M44 20C46 12 52 10 55 14C58 18 54 24 48 27Z" fill="#9aa6bb"/>' +
-    '<circle cx="53" cy="15" r="6" fill="#aeb9cb" stroke="#7d899e" stroke-width=".8"/>' +
-    '<path d="M45 19C47 14 50 13 52 15C49 19 47 23 45 24Z" fill="#6f58b3" opacity=".75"/>' +
-    '<path d="M46 22C48 18 50 17 52 18C50 22 48 25 46 26Z" fill="#3fa58a" opacity=".6"/>' +
-    '<circle cx="55" cy="13.5" r="1.9" fill="#f08a1c"/><circle cx="55.4" cy="13.4" r=".9" fill="#222"/>' +
-    '<g class="pg-letter"><rect x="59" y="14.5" width="13" height="9" rx="1" fill="#fffdf5" stroke="#b08a3a" stroke-width=".9"/>' +
-    '<path d="M59 15L65.5 20L72 15" fill="none" stroke="#b08a3a" stroke-width=".9"/><circle cx="65.5" cy="20.2" r="1.5" fill="#d62f2f"/></g>' +
-    '<path d="M58.5 14L64 15.5L58.8 17.2Z" fill="#f2b75b"/>' +
-    '<path class="pg-wing" d="M31 21C25 3 9-1 2 6C12 8 22 13 31 21Z" fill="#8795ad" stroke="#5f6b80" stroke-width=".8"/></svg>';
+  /* ---------- Kabootar: party hat, rangeen par, balloons, "Happy Birthday" tag aur cake ---------- */
+  var PIGEON_SVG = '<svg viewBox="0 0 64 40" width="72" height="46" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="pgBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff6fb5"/></linearGradient>' +
+    '<linearGradient id="pgWF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>' +
+    '<linearGradient id="pgWB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4dd2ff"/><stop offset="1" stop-color="#7b6cff"/></linearGradient>' +
+    '<linearGradient id="pgTail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>' +
+    '</defs>' +
+    '<path class="pg-wing back" d="M30 19C24 3 9 1 3 7C12 9 21 13 30 19Z" fill="url(#pgWB)" stroke="#4b3bb5" stroke-width=".8"/>' +
+    '<path d="M13 21L1 15L3 22L1 29L14 25Z" fill="url(#pgTail)" stroke="#1c8f84" stroke-width=".8"/>' +
+    '<path d="M13 22L3 22M13 24L3 28" stroke="#ff2d6f" stroke-width=".7" fill="none"/>' +
+    '<ellipse cx="30" cy="23" rx="19" ry="9.5" fill="url(#pgBody)" stroke="#6a55d6" stroke-width=".8"/>' +
+    '<ellipse cx="33" cy="26" rx="13" ry="5.8" fill="#ffe3f1"/>' +
+    '<path d="M44 20C46 12 52 10 55 14C58 18 54 24 48 27Z" fill="#a592ff"/>' +
+    '<circle cx="53" cy="15" r="6" fill="#b3a3ff" stroke="#6a55d6" stroke-width=".8"/>' +
+    '<path d="M45 19C47 14 50 13 52 15C49 19 47 23 45 24Z" fill="#2ec4b6" opacity=".85"/>' +
+    '<path d="M46 22C48 18 50 17 52 18C50 22 48 25 46 26Z" fill="#ffd23f" opacity=".8"/>' +
+    '<circle cx="55" cy="13.5" r="1.9" fill="#fff"/><circle cx="55.4" cy="13.4" r="1" fill="#222"/>' +
+    '<circle cx="51.6" cy="17.4" r="1.5" fill="#ff7ab8" opacity=".75"/>' +
+    '<path d="M58.5 14L64 15.5L58.8 17.2Z" fill="#ff9f1c"/>' +
+    '<g transform="rotate(14 52 9)"><path d="M47.5 10L52.5 -5L57.5 10Z" fill="#ff2d6f" stroke="#fff" stroke-width=".7"/><path d="M49 7L51.2 1L54.8 7Z" fill="#ffd23f"/><ellipse cx="52.5" cy="10" rx="5.6" ry="1.5" fill="#4dd2ff"/><circle cx="52.5" cy="-5" r="2.2" fill="#4dd2ff" stroke="#fff" stroke-width=".5"/></g>' +
+    '<path class="pg-wing" d="M31 21C25 3 9-1 2 6C12 8 22 13 31 21Z" fill="url(#pgWF)" stroke="#c0398a" stroke-width=".8"/></svg>';
+
+  var BALLOONS_SVG = (function(){
+    function b(cls, cx, cy, c, hx){
+      return '<g class="bl ' + cls + '"><line x1="70" y1="56" x2="' + cx + '" y2="' + (cy + 12) + '" stroke="#fff" stroke-opacity=".85" stroke-width="1"/>' +
+        '<ellipse cx="' + cx + '" cy="' + cy + '" rx="9" ry="11" fill="' + c + '" stroke="#fff" stroke-width="1"/>' +
+        '<ellipse cx="' + (cx - 3) + '" cy="' + (cy - 4) + '" rx="2.4" ry="3.6" fill="#fff" opacity=".55"/>' +
+        '<path d="M' + cx + ' ' + (cy + 11) + 'L' + (cx - 2.4) + ' ' + (cy + 14.6) + 'L' + (cx + 2.4) + ' ' + (cy + 14.6) + 'Z" fill="' + c + '"/></g>';
+    }
+    return '<svg class="pg-balloons" viewBox="0 0 140 56" width="140" height="56" aria-hidden="true">' +
+      b("b1", 36, 20, "#ff2d6f") + b("b2", 70, 12, "#ffd23f") + b("b3", 104, 20, "#4dd2ff") + '</svg>';
+  })();
+
+  var CARGO_SVG = (function(){
+    function scallop(x, y, n, w){
+      var s = "M" + x + " " + y;
+      for(var i = 0; i < n; i++) s += "q" + (w / 2) + " 5 " + w + " 0";
+      return s + "V" + (y - 5) + "H" + x + "Z";
+    }
+    var sprinkles = [
+      [60,86,20,"#ff2d6f"],[66,88,-30,"#ffd23f"],[72,85.5,60,"#2ec4b6"],[78,88,-10,"#ffffff"],[81,85.5,40,"#ff9f1c"],
+      [50,101,30,"#7b6cff"],[57,100,-40,"#ff2d6f"],[64,102,10,"#4dd2ff"],[71,100.5,55,"#ffffff"],[78,102,-20,"#2ec4b6"],[85,100,35,"#ff2d6f"],[90,102,-55,"#7b6cff"],
+      [41,116,25,"#ffd23f"],[48,114.5,-35,"#4dd2ff"],[55,117,15,"#ffffff"],[63,115,50,"#ff9f1c"],[78,117,-45,"#ffffff"],[85,115,-25,"#7b6cff"],[92,117,45,"#2ec4b6"],[98,115,-10,"#ffd23f"]
+    ].map(function(p){ return '<rect x="' + p[0] + '" y="' + p[1] + '" width="4" height="1.7" rx=".8" fill="' + p[3] + '" transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"/>'; }).join("");
+    function candle(x, c, cls){
+      return '<rect x="' + x + '" y="66" width="3.2" height="12" rx="1" fill="' + c + '" stroke="#fff" stroke-width=".5"/>' +
+        '<path class="flame ' + cls + '" d="M' + (x + 1.6) + ' 56C' + (x - 0.9) + ' 60 ' + (x + 0.1) + ' 64 ' + (x + 1.6) + ' 65C' + (x + 3.1) + ' 64 ' + (x + 4.1) + ' 60 ' + (x + 1.6) + ' 56Z" fill="#ffb300"/>' +
+        '<ellipse class="flame ' + cls + '" cx="' + (x + 1.6) + '" cy="62.4" rx="1" ry="1.9" fill="#fff6a8"/>';
+    }
+    return '<svg viewBox="0 0 140 128" width="140" height="128" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="cgBan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3d8b"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>' +
+      '<linearGradient id="cgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e5bff"/><stop offset="1" stop-color="#4dd2ff"/></linearGradient>' +
+      '<linearGradient id="cgM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient>' +
+      '<linearGradient id="cgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fa2"/><stop offset="1" stop-color="#ff2d6f"/></linearGradient>' +
+      '</defs>' +
+      '<path d="M70 0L24 22M70 0L116 22" stroke="#fff" stroke-opacity=".95" stroke-width="1.3" fill="none"/>' +
+      '<path d="M5 27L22 27L22 46L5 46L12 36.5Z" fill="#c2186b"/><path d="M135 27L118 27L118 46L135 46L128 36.5Z" fill="#c2186b"/>' +
+      '<rect x="18" y="22" width="104" height="24" rx="4" fill="url(#cgBan)" stroke="#fff" stroke-width="1.6"/>' +
+      '<text x="70" y="38.6" text-anchor="middle" font-size="12.5" font-style="italic" font-weight="700" font-family="Fraunces,Georgia,serif" fill="#fff" stroke="#8a1457" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">Happy Birthday</text>' +
+      '<path d="M44 46L56 78M96 46L84 78" stroke="#fff" stroke-opacity=".95" stroke-width="1.2" fill="none"/>' +
+      '<ellipse cx="70" cy="121" rx="40" ry="5.5" fill="#eef3fb" stroke="#a9b4c6" stroke-width=".8"/>' +
+      '<rect x="36" y="104" width="68" height="16" rx="5" fill="url(#cgB)"/>' +
+      '<rect x="46" y="90" width="48" height="15" rx="4.5" fill="url(#cgM)"/>' +
+      '<rect x="56" y="78" width="28" height="13" rx="4" fill="url(#cgT)"/>' +
+      '<path d="' + scallop(36, 109, 8, 8.5) + '" fill="#fff"/>' +
+      '<path d="' + scallop(46, 95, 8, 6) + '" fill="#fff"/>' +
+      '<path d="' + scallop(56, 83, 4, 7) + '" fill="#fff"/>' +
+      sprinkles +
+      '<path d="M70 120C64 116 64 111.5 67.5 111.5C69 111.5 70 112.5 70 113.5C70 112.5 71 111.5 72.5 111.5C76 111.5 76 116 70 120Z" fill="#fff" opacity=".95"/>' +
+      candle(62.4, "#ff2d6f", "f1") + candle(68.4, "#4dd2ff", "f2") + candle(74.4, "#2ec4b6", "f3") +
+      '</svg>';
+  })();
+
+  var PIGEON_HTML = '<div class="pg-wrap">' + BALLOONS_SVG +
+    '<div class="pg-rot"><div class="pg-bob">' + PIGEON_SVG + '</div></div>' +
+    '<div class="pg-cargoBox">' + CARGO_SVG + '</div></div>';
 
   function stopAnim(){ if(anim){ anim.alive = false; cancelAnimationFrame(anim.raf); anim = null; } }
 
@@ -414,19 +532,40 @@ const OfficeLoc = (function(){
   }
   var easeInOut = function(t){ return 0.5 - 0.5 * Math.cos(Math.PI * t); };
 
-  // Kabootar user ki location se office tak sirf EK baar udta hai, phir office par baith jata hai
-  function startFlight(pts, whenLanded){
+  // Live HUD: kabootar ke saath "kitna bacha" (exact distance aur waqt) badalta rehta hai
+  function hud(info, p, done){
+    var txt = $("ol-hud-txt"), fill = $("ol-hud-fill");
+    if(!txt || !fill) return;
+    var m = info.meters != null ? info.meters : info.straight * 1000;
+    var s = info.secs;
+    if(done){
+      txt.textContent = "\uD83C\uDF89 Pahunch gaye! \u2022 " + fmtKm(m / 1000) + " (" + fmtM(m) + ")" + (s != null ? " \u2022 " + fmtDur(s) : "");
+    } else {
+      var rem = m * (1 - p), remS = s != null ? s * (1 - p) : null;
+      txt.textContent = "\uD83D\uDD4A\uFE0F Bacha: " + fmtKm(rem / 1000) + " (" + fmtM(rem) + ")" + (remS != null ? " \u2022 " + fmtDur(remS) : "");
+    }
+    fill.style.width = (p * 100).toFixed(1) + "%";
+  }
+
+  // Kabootar (cake + "Happy Birthday" tag ke saath) user ki location se office tak sirf EK baar udta hai
+  function startFlight(pts, whenLanded, info){
     stopAnim();
+    var layer = routeLayer;
     var path = decimate(pts, 700);
-    if(path.length < 2){ whenLanded(); return; }
+    if(path.length < 2){ hud(info, 1, true); whenLanded(); return; }
     var cum = [0], i;
     for(i = 1; i < path.length; i++) cum[i] = cum[i-1] + L.latLng(path[i-1]).distanceTo(path[i]);
     var total = cum[cum.length-1] || 1;
     var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var pigeonIcon = L.divIcon({className: "", html: '<div class="pg-rot"><div class="pg-bob">' + PIGEON_SVG + '</div></div>', iconSize: [56, 36], iconAnchor: [28, 18]});
-    var trail = L.polyline([path[0]], {color: "#0b57d0", weight: 6, opacity: 1, lineCap: "round", lineJoin: "round", className: "trail-line", interactive: false}).addTo(routeLayer);
-    var bird = L.marker(reduce ? path[path.length-1] : path[0], {icon: pigeonIcon, interactive: false, zIndexOffset: 2000}).addTo(routeLayer);
-    if(reduce){ trail.setLatLngs(path); whenLanded(); return; }
+    var pigeonIcon = L.divIcon({className: "", html: PIGEON_HTML, iconSize: [140, 212], iconAnchor: [70, 70]});
+    var trailA = L.polyline([path[0]], {color: "#ff2d95", weight: 8, opacity: 1, lineCap: "round", lineJoin: "round", className: "trail-line", interactive: false}).addTo(layer);
+    var trailB = L.polyline([path[0]], {color: "#ffffff", weight: 3, opacity: .95, lineCap: "round", lineJoin: "round", dashArray: "1 11", className: "flow2", interactive: false}).addTo(layer);
+    var bird = L.marker(reduce ? path[path.length-1] : path[0], {icon: pigeonIcon, interactive: false, zIndexOffset: 2000}).addTo(layer);
+    if(reduce){
+      trailA.setLatLngs(path); trailB.setLatLngs(path); hud(info, 1, true);
+      var w0 = bird.getElement() && bird.getElement().querySelector(".pg-wrap"); if(w0) w0.classList.add("landed");
+      whenLanded(); return;
+    }
 
     function locate(d){
       d = Math.max(0, Math.min(total, d));
@@ -444,6 +583,7 @@ const OfficeLoc = (function(){
       return Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
     }
     function rotEl(){ var el = bird.getElement(); return el && el.querySelector(".pg-rot"); }
+    function wrapEl(){ var el = bird.getElement(); return el && el.querySelector(".pg-wrap"); }
     function place(d){
       var loc = locate(d);
       bird.setLatLng(loc.ll);
@@ -451,13 +591,30 @@ const OfficeLoc = (function(){
       if(curDeg === null) curDeg = target;
       var diff = ((target - curDeg + 540) % 360) - 180;
       curDeg += diff * 0.18;
-      var rot = rotEl();
+      var rot = rotEl();   // sirf kabootar mudta hai; cake aur tag hamesha seedhe latakte hain
       if(rot) rot.style.transform = "rotate(" + curDeg + "deg) scaleY(" + (Math.cos(curDeg * Math.PI / 180) < 0 ? -1 : 1) + ")";
       return loc;
     }
 
-    var FLY = Math.min(18, Math.max(8, total / 1000 * 0.4 + 7)) * 1000;
-    var t0 = performance.now(), me = anim = {alive: true, raf: 0};
+    // Rangeen confetti: udte waqt peechhe girta hai, office par pahunchte hi dhamaka
+    function spawn(ll, n, burst){
+      for(var k = 0; k < n; k++){
+        var c = CONFETTI[(Math.random() * CONFETTI.length) | 0];
+        var ang = Math.random() * Math.PI * 2;
+        var dist = burst ? 40 + Math.random() * 90 : 6 + Math.random() * 16;
+        var dx = Math.cos(ang) * dist, dy = burst ? Math.sin(ang) * dist - 24 : 16 + Math.random() * 28;
+        var r = (Math.random() * 720 - 360) | 0;
+        var emoji = burst && k % 5 === 0 ? ["\uD83C\uDF89", "\uD83C\uDF88", "\u2728", "\uD83D\uDC96", "\uD83C\uDF82"][(Math.random() * 5) | 0] : "";
+        var cls = emoji ? "cf em" : (Math.random() < .45 ? "cf o" : "cf");
+        var ic = L.divIcon({className: "", html: '<i class="' + cls + '" style="--c:' + c + ';--dx:' + dx.toFixed(1) + 'px;--dy:' + dy.toFixed(1) + 'px;--r:' + r + 'deg">' + emoji + '</i>', iconSize: [10, 10], iconAnchor: [5, 5]});
+        var mk = L.marker(ll, {icon: ic, interactive: false, keyboard: false, zIndexOffset: 1500}).addTo(layer);
+        (function(m){ setTimeout(function(){ layer.removeLayer(m); }, burst ? 2000 : 1500); })(mk);
+      }
+    }
+
+    var FLY = Math.min(20, Math.max(9, total / 1000 * 0.4 + 8)) * 1000;   // udaan ka waqt
+    var t0 = performance.now(), lastSpawn = 0, lastHud = 0, me = anim = {alive: true, raf: 0};
+    hud(info, 0, false);
     function pop(){
       var el = officeMarker.getElement(), svg = el && el.firstElementChild;
       if(!svg) return;
@@ -467,13 +624,18 @@ const OfficeLoc = (function(){
       if(!me.alive) return;
       var e = now - t0;
       if(e < FLY){
-        var loc = place(easeInOut(e / FLY) * total);
-        trail.setLatLngs(path.slice(0, loc.idx + 1).concat([loc.ll]));
+        var p = easeInOut(e / FLY);
+        var loc = place(p * total);
+        var sl = path.slice(0, loc.idx + 1).concat([loc.ll]);
+        trailA.setLatLngs(sl); trailB.setLatLngs(sl);
+        if(now - lastSpawn > 85){ lastSpawn = now; spawn(loc.ll, 2, false); }
+        if(now - lastHud > 100){ lastHud = now; hud(info, p, false); }
         me.raf = requestAnimationFrame(frame);
-      } else {                                   // office pahunch gaya: khat de kar baith gaya
-        place(total); trail.setLatLngs(path); pop();
-        var rot = rotEl();
-        if(rot){ rot.classList.add("delivered"); rot.classList.add("landed"); }
+      } else {                                   // office pahunch gaya: cake aur tag de diya
+        place(total); trailA.setLatLngs(path); trailB.setLatLngs(path); pop();
+        var w = wrapEl(); if(w) w.classList.add("landed");
+        hud(info, 1, true);
+        spawn(path[path.length-1], 44, true);
         me.alive = false;
         whenLanded();
       }
@@ -488,35 +650,41 @@ const OfficeLoc = (function(){
     if(meMarker) meMarker.remove();
     routeLayer = L.layerGroup().addTo(map);
     var pts = (d.geometry && d.geometry.coordinates) ? d.geometry.coordinates.map(function(c){ return [c[1], c[0]]; }) : [from, DEST];
-    L.polyline(pts, {color: "#fff", weight: 11, opacity: .9, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
-    var line = L.polyline(pts, {color: "#1a73e8", weight: 6, opacity: .4, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
-    L.polyline(pts, {color: "#ffd54a", weight: 4, opacity: 1, lineCap: "round", lineJoin: "round", dashArray: "1 15", className: "firefly", interactive: false}).addTo(routeLayer);
-    meMarker = L.marker(from, {icon: dot("#2e9d4f")}).addTo(map)
-      .bindTooltip("From Waseem Nawaz", {permanent: true, direction: "top", className: "ol-office-label"})
-      .bindPopup("<b>From Waseem Nawaz ❤️</b>");
+    L.polyline(pts, {color: "#fff", weight: 13, opacity: .95, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
+    var line = L.polyline(pts, {color: "#ff2d95", weight: 8, opacity: .32, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
+    // rangeen behti hui roshni: peela, neela, gulabi dots
+    [["#ffd23f", "d1"], ["#4dd2ff", "d2"], ["#ff5fa2", "d3"]].forEach(function(c){
+      L.polyline(pts, {color: c[0], weight: 5, opacity: 1, lineCap: "round", lineJoin: "round", dashArray: "1 29", className: "dots " + c[1], interactive: false}).addTo(routeLayer);
+    });
+    meMarker = L.marker(from, {icon: meIcon(), zIndexOffset: 900}).addTo(map)
+      .bindTooltip("From Waseem Nawaz", {permanent: true, direction: "top", className: "ol-me-label", offset: [0, -8]})
+      .bindPopup("<b>From Waseem Nawaz \u2764\uFE0F</b>");
+    $("ol-hud").style.display = "block";
     map.invalidateSize();
-    map.fitBounds(line.getBounds(), {padding: [40, 40]});
-    startFlight(pts, goAuto);
+    map.fitBounds(line.getBounds(), {padding: [60, 60]});
+    startFlight(pts, goAuto, {meters: d.meters, secs: d.secs, straight: d.straight});
   }
 
-  // kabootar baith jaye to kuch der baad khud gift box par chale jao
-  function goAuto(){ clearTimeout(autoTimer); autoTimer = setTimeout(finish, 3500); }
+  // kabootar baith jaye aur dhamaka ho jaye to kuch der baad khud gift box par chale jao
+  function goAuto(){ clearTimeout(autoTimer); autoTimer = setTimeout(finish, 7000); }
 
   var busy = false;
   function sendPosition(lat, lng, accuracy){
     if(busy) return; busy = true;
     setMsg("Birthday surprise ka raasta tayyar ho raha hai...");
     clearTimeout(autoTimer);
-    var straight = Math.round(haversineKm(lat, lng, DEST[0], DEST[1]) * 100) / 100;
+    var straightKm = haversineKm(lat, lng, DEST[0], DEST[1]);
     return Promise.all([reverseGeocode(lat, lng), getRoute(lat, lng)]).then(function(res){
       var r = res[1];
-      var d = {straight: straight, road: r ? r.road : null, mins: r ? r.mins : null, geometry: r ? r.geometry : null};
-      $("ol-office-distance").textContent = straight.toFixed(2) + " km";
-      $("ol-road-distance").textContent = r ? r.road.toFixed(2) + " km" : "Unavailable";
-      $("ol-travel-time").textContent = r ? (r.mins < 60 ? r.mins + " min" : Math.floor(r.mins / 60) + " hr " + (r.mins % 60) + " min") : "Unavailable";
+      var d = {straight: straightKm, meters: r ? r.meters : null, secs: r ? r.secs : null, geometry: r ? r.geometry : null};
+      $("ol-office-distance").textContent = fmtKm(straightKm);
+      $("ol-office-sub").textContent = "Seedhi Distance \u2022 " + fmtM(straightKm * 1000);
+      $("ol-road-distance").textContent = r ? fmtKm(r.meters / 1000) : "Unavailable";
+      $("ol-road-sub").textContent = r ? "Road Distance \u2022 " + fmtM(r.meters) : "Road Distance";
+      $("ol-travel-time").textContent = r ? fmtDur(r.secs) : "Unavailable";
       $("ol-help").style.display = "none";
       $("ol-retry").style.display = "none";
-      setMsg("From Waseem Nawaz — Happy Birthday Minha Fatima! ❤️");
+      setMsg("From Waseem Nawaz \u2014 Happy Birthday Minha Fatima! \u2764\uFE0F");
       busy = false;
       drawRoute([lat, lng], d);
     }).catch(function(e){ busy = false; setMsg("Error: " + e.message, true); });
