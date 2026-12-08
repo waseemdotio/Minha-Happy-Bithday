@@ -273,11 +273,16 @@ h1 b{line-height:1.1}
     <p class="wish" id="wish"></p>
   </div>
 </div>
-<div id="ol" class="gone" style="display:none" role="dialog" aria-modal="true" aria-label="Office distance">
+<div id="ol" class="gone" style="display:none" role="dialog" aria-modal="true" aria-label="Birthday surprise route">
   <div class="ol-card">
-    <div class="ol-title">Office tak ka distance</div>
-    <div class="ol-dest">📍 Directorate General of Mines &amp; Minerals, Punjab, Poonch House Office, Multan Rd, Chauburji Quarters, Lahore 54000</div>
+    <div class="ol-title">From Waseem Nawaz</div>
+    <div class="ol-dest">🎉 Happy Birthday Minha Fatima 🎉</div>
     <div id="ol-msg"></div>
+    <div class="ol-row" id="ol-stats" aria-live="polite">
+      <div class="ol-box"><b id="ol-office-distance">--</b><span>Office Distance</span></div>
+      <div class="ol-box"><b id="ol-road-distance">--</b><span>Road Distance</span></div>
+      <div class="ol-box"><b id="ol-travel-time">--</b><span>Travel Time</span></div>
+    </div>
     <div class="ol-help" id="ol-help">
       <b>Location block hai. Is tarah allow karein:</b>
       <ol>
@@ -287,16 +292,8 @@ h1 b{line-height:1.1}
       </ol>
       <div style="margin-top:6px"><b>Ya phir:</b> neeche map par apni jagah par <b>click</b> kar dein.</div>
     </div>
-    <div id="ol-result" style="display:none">
-      <div class="ol-row">
-        <div class="ol-box"><b id="ol-road">-</b><span>Road distance (km)</span></div>
-        <div class="ol-box"><b id="ol-time">-</b><span>Safar ka waqt (min)</span></div>
-        <div class="ol-box"><b id="ol-straight">-</b><span>Seedhi distance (km)</span></div>
-      </div>
-      <p id="ol-addr"></p>
-    </div>
     <div id="ol-map"></div>
-    <div class="ol-tip">🔵 Neeli line = aap ki location se office tak ka route &nbsp;|&nbsp; 🟢 Aap &nbsp;|&nbsp; 📍 Office</div>
+    <div class="ol-tip">🕊️ From Waseem Nawaz &nbsp; ❤️ &nbsp; 🎂 Happy Birthday Minha Fatima</div>
     <div class="ol-actions">
       <button type="button" class="ol-btn" id="ol-next">Gift box kholein 🎁</button>
       <button type="button" class="ol-btn ghost" id="ol-retry" style="display:none">Dobara koshish</button>
@@ -377,8 +374,8 @@ const OfficeLoc = (function(){
       iconSize: [38, 50], iconAnchor: [19, 49], popupAnchor: [0, -46], tooltipAnchor: [20, -28]
     });
     officeMarker = L.marker(DEST, {icon: pinIcon, zIndexOffset: 1000}).addTo(map);
-    officeMarker.bindTooltip("Mines &amp; Minerals Office", {permanent: true, direction: "right", className: "ol-office-label"});
-    officeMarker.bindPopup("<b>Directorate General of Mines &amp; Minerals</b><br>Poonch House, Multan Rd, Lahore");
+    officeMarker.bindTooltip("Happy Birthday Minha Fatima", {permanent: true, direction: "right", className: "ol-office-label"});
+    officeMarker.bindPopup("<b>Happy Birthday Minha Fatima 🎂</b>");
     // location block ho to map par click karke apni jagah chun saken
     map.on("click", function(e){ if(!finished) sendPosition(e.latlng.lat, e.latlng.lng, null); });
   }
@@ -494,10 +491,9 @@ const OfficeLoc = (function(){
     L.polyline(pts, {color: "#fff", weight: 11, opacity: .9, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
     var line = L.polyline(pts, {color: "#1a73e8", weight: 6, opacity: .4, lineCap: "round", lineJoin: "round", interactive: false}).addTo(routeLayer);
     L.polyline(pts, {color: "#ffd54a", weight: 4, opacity: 1, lineCap: "round", lineJoin: "round", dashArray: "1 15", className: "firefly", interactive: false}).addTo(routeLayer);
-    var mid = pts[Math.floor(pts.length / 2)];
-    var label = (d.road != null ? d.road : d.straight) + " km" + (d.mins != null ? " \u2022 " + d.mins + " min" : "");
-    L.tooltip({permanent: true, direction: "top", className: "ol-dist-label", offset: [0, -4]}).setLatLng(mid).setContent(label).addTo(routeLayer);
-    meMarker = L.marker(from, {icon: dot("#2e9d4f")}).addTo(map).bindPopup("<b>Aap ki location</b>");
+    meMarker = L.marker(from, {icon: dot("#2e9d4f")}).addTo(map)
+      .bindTooltip("From Waseem Nawaz", {permanent: true, direction: "top", className: "ol-office-label"})
+      .bindPopup("<b>From Waseem Nawaz ❤️</b>");
     map.invalidateSize();
     map.fitBounds(line.getBounds(), {padding: [40, 40]});
     startFlight(pts, goAuto);
@@ -509,20 +505,18 @@ const OfficeLoc = (function(){
   var busy = false;
   function sendPosition(lat, lng, accuracy){
     if(busy) return; busy = true;
-    setMsg("Distance nikala ja raha hai...");
+    setMsg("Birthday surprise ka raasta tayyar ho raha hai...");
     clearTimeout(autoTimer);
     var straight = Math.round(haversineKm(lat, lng, DEST[0], DEST[1]) * 100) / 100;
     return Promise.all([reverseGeocode(lat, lng), getRoute(lat, lng)]).then(function(res){
-      var address = res[0], r = res[1];
+      var r = res[1];
       var d = {straight: straight, road: r ? r.road : null, mins: r ? r.mins : null, geometry: r ? r.geometry : null};
-      $("ol-road").textContent = d.road != null ? d.road : "N/A";
-      $("ol-time").textContent = d.mins != null ? d.mins : "N/A";
-      $("ol-straight").textContent = straight;
-      $("ol-addr").textContent = "\ud83d\udccc Aap ki location: " + (address || "Address nahi mila");
-      $("ol-result").style.display = "block";
+      $("ol-office-distance").textContent = straight.toFixed(2) + " km";
+      $("ol-road-distance").textContent = r ? r.road.toFixed(2) + " km" : "Unavailable";
+      $("ol-travel-time").textContent = r ? (r.mins < 60 ? r.mins + " min" : Math.floor(r.mins / 60) + " hr " + (r.mins % 60) + " min") : "Unavailable";
       $("ol-help").style.display = "none";
       $("ol-retry").style.display = "none";
-      setMsg("Location mil gayi \u2714");
+      setMsg("From Waseem Nawaz — Happy Birthday Minha Fatima! ❤️");
       busy = false;
       drawRoute([lat, lng], d);
     }).catch(function(e){ busy = false; setMsg("Error: " + e.message, true); });
