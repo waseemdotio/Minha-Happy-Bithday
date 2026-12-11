@@ -1015,6 +1015,26 @@ h1 small,h1 b{opacity:0;transform:translateY(-14px);transition:opacity .9s .9s,t
 .ol-hud{position:static;margin-top:2px;left:auto;right:auto;bottom:auto}
 .ol-tip{display:none}
 </style>
+<style id="v3">
+/* ===== v3: cake bada aur poora nazar aaye (size JS fitCake() se space ke hisaab se set hota hai) ===== */
+.stage{height:clamp(300px,47svh,440px)}
+.photo{--phv:clamp(46px,9.6svh,118px)}
+@media (max-height:720px){.photo{--phv:clamp(42px,9svh,88px)}}
+@media (min-width:700px){.photo{--phv:clamp(84px,16svh,160px)}}
+.open .cake{transform:translate(-50%,var(--cy,6px)) scale(var(--cs,1.1))}
+.open .choco{transform:translate(calc(-50% + var(--chx,128px)),var(--chy,6px)) scale(calc(var(--cs,1.1) * .78)) rotate(13deg)}
+@media (max-height:720px){.open .cake{transform:translate(-50%,var(--cy,6px)) scale(var(--cs,1))}.open .choco{transform:translate(calc(-50% + var(--chx,118px)),var(--chy,6px)) scale(calc(var(--cs,1) * .78)) rotate(13deg)}}
+@media (max-height:650px){.open .cake{transform:translate(-50%,var(--cy,6px)) scale(var(--cs,.9))}.open .choco{transform:translate(calc(-50% + var(--chx,108px)),var(--chy,6px)) scale(calc(var(--cs,.9) * .78)) rotate(13deg)}}
+@media (max-height:780px){.photo{--phv:clamp(40px,8.6svh,84px)}.stage{height:clamp(300px,51svh,440px)}}
+@media (min-width:700px) and (max-height:780px){.photo{--phv:clamp(70px,12.5svh,110px)}}
+.blowbtn{bottom:calc(100% + 12px);transform:translateX(-50%) scale(1)}
+.cake .plate{box-shadow:0 8px 14px rgba(0,0,0,.28)}
+</style>
+<style id="v4">
+/* ===== v4: cake box se upar uthta hai, balloons pop hote hain ===== */
+.cake::after{content:"";position:absolute;left:50%;bottom:-30px;width:250px;height:46px;margin-left:-125px;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,170,.9),rgba(255,200,90,.35) 45%,rgba(255,200,90,0) 72%);filter:blur(4px);z-index:-1;pointer-events:none}
+.bl.bx,.bl.sd{pointer-events:auto}
+</style>
 </head>
 <body>
 <div class="scene">
@@ -1714,6 +1734,8 @@ function sayWish(){
     const u = new SpeechSynthesisUtterance("Happy Birthday " + NAME + "!");
     u.lang = "en-US"; u.rate = .88; u.pitch = 1.2; u.volume = 1;
     const v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; }
+    ttsUntil = performance.now() + 5000;   // page ki apni awaaz ko mic "Happy Birthday" na samjhe
+    u.onend = u.onerror = ()=>{ ttsUntil = performance.now() + 1300; setTimeout(()=>{ if(rec){ try{ rec.abort(); }catch(e){} } }, 1350); };
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1747,7 +1769,27 @@ function boxTurn(open){
   stageEl.style.setProperty("--rim", Math.max(60, stageEl.getBoundingClientRect().bottom - document.querySelector(".f1").getBoundingClientRect().top) + "px");
   boxEl.style.transform = cur === "none" ? "" : cur; void boxEl.offsetWidth;
   boxEl.style.transition = REDUCED ? "none" : "transform .75s cubic-bezier(.3,.9,.3,1)"; boxEl.style.transform = FRONT;
+  setTimeout(fitCake, 30); setTimeout(fitCake, 700); setTimeout(fitCake, 1400); setTimeout(fitCake, 2600);
 }
+
+
+// cake ko jitni jagah mile utna bara karo (name ke neeche se box ke rim tak), phir poora nazar aaye
+function fitCake(){
+  if(!document.body.classList.contains("open")) return;
+  const h1 = document.querySelector("h1"), rim = parseFloat(stageEl.style.getPropertyValue("--rim")) || 134;
+  const rimY = stageEl.getBoundingClientRect().bottom - rim, gap = rimY - h1.getBoundingClientRect().bottom - 10 - 66;   // 66px: "Candles bujhayein" button ke liye jagah
+  const H = cakeEl.offsetHeight || 190, LIFT = 28;
+  const maxS = 1.15;   // isse bara ho to cake box ke munh se bahar nikalta nazar aata hai
+  const s = Math.max(.7, Math.min(maxS, gap / (H + LIFT)));
+  const lift = Math.max(LIFT * s, Math.min(64 * s, gap - H * s));   // jitni jagah mile utna cake box se upar uthta hai
+  stageEl.style.setProperty("--cs", s.toFixed(3));
+  stageEl.style.setProperty("--cy", Math.round(-lift) + "px");
+  stageEl.style.setProperty("--chy", "6px");
+  stageEl.style.setProperty("--chx", Math.round(104 * s + 16) + "px");
+}
+addEventListener("resize", ()=>setTimeout(fitCake, 80));
+// photos/name ka size badalne par (images load, animation khatam) cake ko dobara fit karo
+if(window.ResizeObserver){ const ro = new ResizeObserver(()=>requestAnimationFrame(fitCake)); ro.observe(document.querySelector("h1")); ro.observe(stageEl); }
 
 // pictures wale balloons box se nikal kar apni jagah par pahunchte hain
 function releasePhotoBalloons(){
@@ -1774,7 +1816,7 @@ function burstBalloons(total, txt){
   for(let i=0;i<total;i++){
     const w = 34 + Math.random()*24, h = w*1.6, el = document.createElement("div");
     el.className = "bl bx"; el.style.cssText = `width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px`;
-    el.innerHTML = balloonSVG(BCOLS[i % BCOLS.length], "", txt); shower.appendChild(el);
+    el.dataset.col = BCOLS[i % BCOLS.length]; el.innerHTML = balloonSVG(BCOLS[i % BCOLS.length], "", txt); shower.appendChild(el);
     const dx = (Math.random()-.5)*innerWidth*.9, amp = 12 + Math.random()*26, ph = Math.random()*6, endY = -h-30;
     const fr = [0,.03,.2,.4,.6,.8,1].map(t=>({offset:t, opacity:t?1:0, transform:`translate(${ox+dx*t+Math.sin(t*9+ph)*amp*Math.min(1,t*3)}px,${oy+(endY-oy)*t}px) scale(${.25+.75*Math.min(1,t*6)}) rotate(${Math.sin(t*8+ph)*7}deg)`}));
     el.animate(fr, {duration:5500 + Math.random()*4000, delay:250 + Math.random()*1300, easing:"cubic-bezier(.3,.1,.4,1)", fill:"both"}).onfinish = ()=>el.remove();
@@ -1788,7 +1830,7 @@ function sideBalloon(delay){
   const x = Math.random() < .5 ? Math.random()*zone + w/2 : W - Math.random()*zone - w/2;
   const el = document.createElement("div"); el.className = "bl sd";
   el.style.cssText = `width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px`;
-  el.innerHTML = balloonSVG(BCOLS[(Math.random()*BCOLS.length)|0], "", true); shower.appendChild(el);
+  const bc = BCOLS[(Math.random()*BCOLS.length)|0]; el.dataset.col = bc; el.innerHTML = balloonSVG(bc, "", true); shower.appendChild(el);
   const amp = 10 + Math.random()*22, ph = Math.random()*6, y0 = H + h, y1 = -h - 40;
   const fr = [0,.2,.4,.6,.8,1].map(t=>({offset:t, transform:`translate(${x+Math.sin(t*7+ph)*amp}px,${y0+(y1-y0)*t}px) rotate(${Math.sin(t*6+ph)*8}deg)`}));
   el.animate(fr, {duration:7000 + Math.random()*5000, delay:delay||0, easing:"linear", fill:"both"}).onfinish = ()=>el.remove();
@@ -1824,15 +1866,162 @@ function smokePuffs(){
     }
   });
 }
+
+// ===== balloon pop: awaaz + tukde =====
+let popCtx = null, popMaster = null, popTimers = [];
+function popAudio(){
+  try{
+    if(!popCtx){
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
+      popCtx = new AC(); const comp = popCtx.createDynamicsCompressor();
+      popMaster = popCtx.createGain(); popMaster.gain.value = 1.8; popMaster.connect(comp); comp.connect(popCtx.destination);
+    }
+    if(popCtx.state !== "running"){ popCtx.resume(); return false; }   // pehli touch ke baad awaaz chalegi
+    return true;
+  }catch(e){ return false; }
+}
+function popSound(){
+  popUntil = performance.now() + 450;                 // mic is awaaz ko taali na samjhe
+  if(!popAudio()) return;
+  const c = popCtx, t = c.currentTime, len = Math.floor(c.sampleRate * .25), nb = c.createBuffer(1, len, c.sampleRate), d = nb.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.exp(-i / (c.sampleRate * .04));
+  const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = nb; hp.type = "highpass"; hp.frequency.value = 600; g.gain.value = 1;
+  src.connect(hp); hp.connect(g); g.connect(popMaster); src.start(t);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(40, t + .13);
+  og.gain.setValueAtTime(1, t); og.gain.exponentialRampToValueAtTime(.001, t + .18);
+  o.connect(og); og.connect(popMaster); o.start(t); o.stop(t + .2);
+}
+function popFx(x, y, col, w){
+  let L = document.getElementById("popfx");
+  if(!L){ L = document.createElement("div"); L.id = "popfx"; L.style.cssText = "position:fixed;inset:0;z-index:68;pointer-events:none;overflow:hidden"; document.body.appendChild(L); }
+  const R = w * 1.6, ring = document.createElement("div");
+  ring.style.cssText = `position:absolute;left:${x-R/2}px;top:${y-R/2}px;width:${R}px;height:${R}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px 4px ${col}`;
+  L.appendChild(ring);
+  ring.animate([{transform:"scale(.3)",opacity:.95},{transform:"scale(1.5)",opacity:0}], {duration:380, easing:"ease-out"}).onfinish = ()=>ring.remove();
+  const tx = document.createElement("div"); tx.textContent = "POP!";
+  tx.style.cssText = `position:absolute;left:${x}px;top:${y}px;font:900 ${Math.max(16, w*.4)}px/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 ${col},0 0 10px ${col};white-space:nowrap`;
+  L.appendChild(tx);
+  tx.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(-8deg)",opacity:0},{transform:"translate(-50%,-85%) scale(1.15) rotate(-6deg)",opacity:1,offset:.3},{transform:"translate(-50%,-150%) scale(1) rotate(-6deg)",opacity:0}], {duration:750, easing:"ease-out"}).onfinish = ()=>tx.remove();
+  for(let k=0;k<18;k++){
+    const p = document.createElement("i"), a = Math.random()*Math.PI*2, dist = w*(.5 + Math.random()*1.1), sz = 5 + Math.random()*8;
+    const dx = Math.cos(a)*dist, dy = Math.sin(a)*dist;
+    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*.7}px;border-radius:60% 40% 55% 45%;background:${k%4===0?"#fff":col}`;
+    L.appendChild(p);
+    p.animate([
+      {transform:"translate(0,0) rotate(0) scale(1)", opacity:1},
+      {transform:`translate(${dx*.75}px,${dy*.75}px) rotate(${Math.random()*300}deg) scale(1)`, opacity:1, offset:.4},
+      {transform:`translate(${dx}px,${dy + 70 + Math.random()*60}px) rotate(${Math.random()*600}deg) scale(.4)`, opacity:0}
+    ], {duration:650 + Math.random()*450, easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = ()=>p.remove();
+  }
+}
+function popBalloon(el){
+  if(!el || el._popped) return; el._popped = true;
+  const r = el.getBoundingClientRect(); if(!r.width) return;
+  const x = r.left + r.width/2, y = r.top + r.height*.35, col = el.dataset.col || "#ff3d8b";
+  el.getAnimations().forEach(a=>a.cancel()); el.remove();
+  popFx(x, y, col, r.width); popSound();
+  if(navigator.vibrate){ try{ navigator.vibrate(25); }catch(e){} }
+}
+// box khulne par box se nikalte hue 5 balloons khud phatte hain
+function autoPopBalloons(n){
+  popTimers.forEach(clearTimeout); popTimers = [];
+  for(let k=0;k<n;k++) popTimers.push(setTimeout(()=>{
+    if(!document.body.classList.contains("open")) return;
+    const vis = [...shower.querySelectorAll(".bl.bx")].filter(b=>{ const r = b.getBoundingClientRect(); return r.width > 0 && r.top > 40 && r.bottom < innerHeight - 60 && r.left > 0 && r.right < innerWidth; });
+    if(vis.length) popBalloon(vis[(Math.random()*vis.length)|0]);
+  }, 1500 + k*650 + Math.random()*250));
+}
+// kisi bhi balloon par tap/click karein to wo phat jata hai
+document.addEventListener("pointerdown", e=>{
+  if(!document.body.classList.contains("open")) return;
+  for(const el of document.elementsFromPoint(e.clientX, e.clientY)){
+    const b = el.closest && el.closest(".bl.bx,.bl.sd");
+    if(b){ popBalloon(b); return; }
+    if(el.closest && el.closest("button,a,input,textarea,select,.hit,.cake,.pic,.choco,#ol,#gate,#toast")) return;
+  }
+}, true);
+
+// ===== mic khud on: taali bajane ya "Happy Birthday" bolne par candles bujh jati hain =====
+const CLAPS_NEEDED = 2;   // itni taaliyan (2 second ke andar); sirf 1 taali par bujhana ho to yahan 1 likh dein
+const HB_RE = /hap+y\s*b(?:i|ir|ur|er)?th\s*day|birthday|bday|हैप्पी|बर्थडे|ہیپی|برتھ/i;
+let ear = null, earBusy = false, rec = null, recWant = false, ttsUntil = 0, popUntil = 0, earBound = false;
+function earHint(){ setBlow("\u{1F3A4} Taali bajayein ya \"Happy Birthday\" bolein"); }
+function stopVoice(){ recWant = false; if(rec){ const r = rec; rec = null; r.onend = r.onresult = r.onerror = null; try{ r.abort(); }catch(e){} } }
+function startVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR || rec) return;
+  recWant = true;
+  const r = new SR();
+  r.lang = "en-US"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+  r.onresult = ev=>{
+    if(performance.now() < ttsUntil) return;          // page ki apni awaaz ignore
+    for(let i = ev.resultIndex; i < ev.results.length; i++)
+      for(let j = 0; j < ev.results[i].length; j++)
+        if(HB_RE.test(ev.results[i][j].transcript)){ blowOut(); return; }
+  };
+  r.onerror = e=>{ if(e.error === "not-allowed" || e.error === "service-not-allowed") recWant = false; };
+  r.onend = ()=>{ rec = null; if(recWant && document.body.classList.contains("open") && !cakeEl.classList.contains("out")) setTimeout(startVoice, 350); };
+  rec = r;
+  try{ r.start(); }catch(e){ rec = null; }
+}
+function bindEarResume(){
+  if(earBound) return; earBound = true;
+  const go = ()=>{ if(ear && ear.c.state !== "running") ear.c.resume(); if(popCtx && popCtx.state !== "running") popCtx.resume(); };
+  ["pointerdown","touchend","click","keydown"].forEach(ev=>addEventListener(ev, go, {passive:true}));
+}
+async function startEar(){
+  if(ear || earBusy || mic || !document.body.classList.contains("open") || cakeEl.classList.contains("out")) return;
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext)) return;
+  earBusy = true;
+  let st;
+  try{ st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}}); }
+  catch(e){ earBusy = false; return; }
+  earBusy = false;
+  if(!document.body.classList.contains("open") || cakeEl.classList.contains("out") || ear || mic){ st.getTracks().forEach(k=>k.stop()); return; }
+  const c = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(), buf = new Float32Array(1024);
+  an.fftSize = 1024; c.createMediaStreamSource(st).connect(an); c.resume();
+  ear = {s:st, c, raf:0};
+  bindEarResume(); earHint(); startVoice();
+  let base = .01, inEv = false, evT = 0, long = false, claps = [];
+  (function loop(){
+    if(!ear) return;
+    an.getFloatTimeDomainData(buf);
+    let q = 0; for(let i=0;i<buf.length;i++) q += buf[i]*buf[i];
+    const rms = Math.sqrt(q/buf.length), now = performance.now(), thr = Math.max(.07, base*3.4);
+    if(now < popUntil){ inEv = false; }                       // balloon phatne ki awaaz taali nahi
+    else if(!inEv){
+      if(rms > thr){ inEv = true; evT = now; long = false; }
+      else base += (rms - base) * .02;
+    }else{
+      if(now - evT > 260) long = true;                        // lambi awaaz (baat-cheet, music) taali nahi hoti
+      if(long) base += (rms - base) * .02;
+      if(rms < thr * .55){
+        inEv = false;
+        if(!long){
+          claps = claps.filter(t=>now - t < 2000); claps.push(now);
+          if(claps.length >= CLAPS_NEEDED){ blowOut(); return; }
+          setBlow("\u{1F44F} Ek aur taali...");
+          setTimeout(()=>{ if(ear && !cakeEl.classList.contains("out")) earHint(); }, 2000);
+        }
+      }
+    }
+    ear.raf = requestAnimationFrame(loop);
+  })();
+}
+function stopEar(){ stopVoice(); if(!ear) return; cancelAnimationFrame(ear.raf); ear.s.getTracks().forEach(k=>k.stop()); try{ ear.c.close(); }catch(e){} ear = null; }
+
 function blowOut(){
-  stopMic();
+  stopMic(); stopEar();
   if(!document.body.classList.contains("open") || cakeEl.classList.contains("out")) return;
   cakeEl.classList.add("blowing");
   setTimeout(()=>{ cakeEl.classList.remove("blowing"); cakeEl.classList.add("out"); smokePuffs(); setBlow("\u{1F525} Dobara jalayein"); toast("\u{1F389} Candles bujh gayin! Ab ek wish maang lein \u2728"); if(!REDUCED) burst(); }, 380);
 }
-function relight(){ stopMic(); cakeEl.classList.remove("out","blowing"); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); }
+function relight(){ stopMic(); cakeEl.classList.remove("out","blowing"); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); startEar(); }
 async function listenBlow(){
   if(mic) return;
+  stopEar();   // button se phoonk wala mode: auto-mic ruk jata hai
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext)){ blowOut(); return; }
   setBlow("\u{1F3A4} Mic allow karein...");
   let s;
@@ -1840,7 +2029,7 @@ async function listenBlow(){
   catch(e){ setBlow("\u{1F32C}\uFE0F Candles bujhayein"); blowOut(); return; }
   const c = new (window.AudioContext || window.webkitAudioContext)(), an = c.createAnalyser(), buf = new Uint8Array(1024);
   c.resume(); c.createMediaStreamSource(s).connect(an); an.fftSize = 1024;
-  mic = {s, c, raf:0, t:setTimeout(()=>{ stopMic(); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); toast("Phoonk sunai nahi di, cake par tap karke bhi bujha sakte hain \u{1F446}"); }, 12000)};
+  mic = {s, c, raf:0, t:setTimeout(()=>{ stopMic(); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); toast("Phoonk sunai nahi di, cake par tap karke bhi bujha sakte hain \u{1F446}"); startEar(); }, 12000)};
   setBlow("\u{1F32C}\uFE0F Ab phoonk maarein...");
   const t0 = performance.now(); let base = 0, hot = 0;
   (function loop(){
@@ -1861,11 +2050,12 @@ function toggleBox(){
   hit.setAttribute("aria-pressed", open);
   hit.setAttribute("aria-label", open ? "Close the gift box" : "Open the gift box");
   shower.innerHTML = ""; clearInterval(sideT);
+  popTimers.forEach(clearTimeout); popTimers = []; stopEar();
   stopSound(); relight(); clearTimeout(pbT);
   boxTurn(open);
   if(!open) document.querySelectorAll(".pb").forEach(el=>el.classList.remove("fly"));
   if(open){ playMelody(); speakWish(); releasePhotoBalloons(); }
-  if(open && !REDUCED){ burstFlowers(120); burstChocolates(70); burstBalloons(24, true); startSide(); setTimeout(()=>{ burstFlowers(70); burstChocolates(45); }, 1100); setTimeout(burst, 500); }
+  if(open && !REDUCED){ burstFlowers(120); burstChocolates(70); burstBalloons(24, true); startSide(); autoPopBalloons(5); setTimeout(()=>{ burstFlowers(70); burstChocolates(45); }, 1100); setTimeout(burst, 500); }
 }
 hit.addEventListener("click", toggleBox);
 
