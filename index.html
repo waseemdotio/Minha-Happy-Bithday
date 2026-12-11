@@ -1869,16 +1869,29 @@ function smokePuffs(){
 
 // ===== balloon pop: awaaz + tukde =====
 let popCtx = null, popMaster = null, popTimers = [];
-function popAudio(){
+function ensurePopCtx(){
+  if(popCtx) return true;
   try{
-    if(!popCtx){
-      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
-      popCtx = new AC(); const comp = popCtx.createDynamicsCompressor();
-      popMaster = popCtx.createGain(); popMaster.gain.value = 1.8; popMaster.connect(comp); comp.connect(popCtx.destination);
-    }
-    if(popCtx.state !== "running"){ popCtx.resume(); return false; }   // pehli touch ke baad awaaz chalegi
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
+    popCtx = new AC(); const comp = popCtx.createDynamicsCompressor();
+    comp.threshold.value = -8; comp.ratio.value = 6;
+    popMaster = popCtx.createGain(); popMaster.gain.value = 2.8; popMaster.connect(comp); comp.connect(popCtx.destination);
     return true;
   }catch(e){ return false; }
+}
+function unlockPop(){
+  if(!ensurePopCtx()) return;
+  if(popCtx.state === "running") return;
+  try{
+    popCtx.resume();
+    const sb = popCtx.createBufferSource(); sb.buffer = popCtx.createBuffer(1, 1, 22050); sb.connect(popCtx.destination); sb.start(0);   // iPhone: chhoti khaali awaaz se audio khul jata hai
+  }catch(e){}
+}
+["pointerdown","touchstart","touchend","click","keydown"].forEach(ev=>addEventListener(ev, unlockPop, {passive:true, capture:true}));
+function popAudio(){
+  if(!ensurePopCtx()) return false;
+  if(popCtx.state !== "running"){ popCtx.resume(); return false; }
+  return true;
 }
 function popSound(){
   popUntil = performance.now() + 450;                 // mic is awaaz ko taali na samjhe
@@ -1893,28 +1906,34 @@ function popSound(){
   og.gain.setValueAtTime(1, t); og.gain.exponentialRampToValueAtTime(.001, t + .18);
   o.connect(og); og.connect(popMaster); o.start(t); o.stop(t + .2);
 }
-function popFx(x, y, col, w){
+function popFx(x, y, col, w0){
+  const w = Math.max(w0, 64);                           // chhote balloon ka blast bhi bara nazar aaye
   let L = document.getElementById("popfx");
   if(!L){ L = document.createElement("div"); L.id = "popfx"; L.style.cssText = "position:fixed;inset:0;z-index:68;pointer-events:none;overflow:hidden"; document.body.appendChild(L); }
-  const R = w * 1.6, ring = document.createElement("div");
-  ring.style.cssText = `position:absolute;left:${x-R/2}px;top:${y-R/2}px;width:${R}px;height:${R}px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px 4px ${col}`;
+  const fl = document.createElement("div"), F = w * 2.6;
+  fl.style.cssText = `position:absolute;left:${x-F/2}px;top:${y-F/2}px;width:${F}px;height:${F}px;border-radius:50%;background:radial-gradient(circle,#fff 0%,${col} 38%,rgba(255,255,255,0) 70%)`;
+  L.appendChild(fl);
+  fl.animate([{transform:"scale(.2)",opacity:1},{transform:"scale(1)",opacity:.9,offset:.35},{transform:"scale(1.25)",opacity:0}], {duration:420, easing:"ease-out"}).onfinish = ()=>fl.remove();
+  const R = w * 1.9, ring = document.createElement("div");
+  ring.style.cssText = `position:absolute;left:${x-R/2}px;top:${y-R/2}px;width:${R}px;height:${R}px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 22px 6px ${col}`;
   L.appendChild(ring);
-  ring.animate([{transform:"scale(.3)",opacity:.95},{transform:"scale(1.5)",opacity:0}], {duration:380, easing:"ease-out"}).onfinish = ()=>ring.remove();
+  ring.animate([{transform:"scale(.3)",opacity:1},{transform:"scale(1.6)",opacity:0}], {duration:460, easing:"ease-out"}).onfinish = ()=>ring.remove();
   const tx = document.createElement("div"); tx.textContent = "POP!";
-  tx.style.cssText = `position:absolute;left:${x}px;top:${y}px;font:900 ${Math.max(16, w*.4)}px/1 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 ${col},0 0 10px ${col};white-space:nowrap`;
+  tx.style.cssText = `position:absolute;left:${x}px;top:${y}px;font:900 ${Math.max(26, w*.55)}px/1 Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke:2px ${col};text-shadow:0 3px 0 ${col},0 0 14px ${col};white-space:nowrap`;
   L.appendChild(tx);
-  tx.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(-8deg)",opacity:0},{transform:"translate(-50%,-85%) scale(1.15) rotate(-6deg)",opacity:1,offset:.3},{transform:"translate(-50%,-150%) scale(1) rotate(-6deg)",opacity:0}], {duration:750, easing:"ease-out"}).onfinish = ()=>tx.remove();
-  for(let k=0;k<18;k++){
-    const p = document.createElement("i"), a = Math.random()*Math.PI*2, dist = w*(.5 + Math.random()*1.1), sz = 5 + Math.random()*8;
+  tx.animate([{transform:"translate(-50%,-50%) scale(.3) rotate(-10deg)",opacity:0},{transform:"translate(-50%,-90%) scale(1.25) rotate(-6deg)",opacity:1,offset:.28},{transform:"translate(-50%,-170%) scale(1.05) rotate(-6deg)",opacity:0}], {duration:850, easing:"ease-out"}).onfinish = ()=>tx.remove();
+  for(let k=0;k<30;k++){
+    const p = document.createElement("i"), a = Math.random()*Math.PI*2, dist = w*(.7 + Math.random()*1.5), sz = 7 + Math.random()*11;
     const dx = Math.cos(a)*dist, dy = Math.sin(a)*dist;
-    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*.7}px;border-radius:60% 40% 55% 45%;background:${k%4===0?"#fff":col}`;
+    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz*.7}px;border-radius:60% 40% 55% 45%;background:${k%4===0?"#fff":col};box-shadow:0 0 6px ${col}`;
     L.appendChild(p);
     p.animate([
       {transform:"translate(0,0) rotate(0) scale(1)", opacity:1},
-      {transform:`translate(${dx*.75}px,${dy*.75}px) rotate(${Math.random()*300}deg) scale(1)`, opacity:1, offset:.4},
-      {transform:`translate(${dx}px,${dy + 70 + Math.random()*60}px) rotate(${Math.random()*600}deg) scale(.4)`, opacity:0}
-    ], {duration:650 + Math.random()*450, easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = ()=>p.remove();
+      {transform:`translate(${dx*.8}px,${dy*.8}px) rotate(${Math.random()*300}deg) scale(1)`, opacity:1, offset:.4},
+      {transform:`translate(${dx}px,${dy + 90 + Math.random()*80}px) rotate(${Math.random()*700}deg) scale(.4)`, opacity:0}
+    ], {duration:800 + Math.random()*600, easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = ()=>p.remove();
   }
+  document.body.animate([{transform:"translate(0,0)"},{transform:"translate(-3px,2px)"},{transform:"translate(3px,-2px)"},{transform:"translate(0,0)"}], {duration:140});   // halka jhatka
 }
 function popBalloon(el){
   if(!el || el._popped) return; el._popped = true;
@@ -1925,22 +1944,30 @@ function popBalloon(el){
   if(navigator.vibrate){ try{ navigator.vibrate(25); }catch(e){} }
 }
 // box khulne par box se nikalte hue 5 balloons khud phatte hain
+function popTargets(sel){
+  const blocked = [hit, cakeEl, document.querySelector("h1"), document.getElementById("toast")].filter(Boolean).map(e=>e.getBoundingClientRect());
+  const hr = hit.getBoundingClientRect(), cr = cakeEl.getBoundingClientRect();
+  blocked.push({left:Math.min(hr.left, cr.left), right:Math.max(hr.right, cr.right), top:cr.top - 40, bottom:hr.top});   // box ka dhakkan + cake wali patti
+  const shuf = a=>a.sort(()=>Math.random() - .5);
+  const all = [...shower.querySelectorAll(sel)].filter(b=>{ if(b._popped) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.top > 30 && r.bottom < innerHeight - 40 && r.left > 0 && r.right < innerWidth; });
+  const free = all.filter(b=>{ const r = b.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height*.35; return !blocked.some(q=>cx > q.left && cx < q.right && cy > q.top && cy < q.bottom); });
+  return shuf(free).concat(shuf(all.filter(b=>!free.includes(b))));   // pehle saaf nazar aane wale, phir baqi
+}
 function autoPopBalloons(n){
   popTimers.forEach(clearTimeout); popTimers = [];
   for(let k=0;k<n;k++) popTimers.push(setTimeout(()=>{
     if(!document.body.classList.contains("open")) return;
-    const vis = [...shower.querySelectorAll(".bl.bx")].filter(b=>{ const r = b.getBoundingClientRect(); return r.width > 0 && r.top > 40 && r.bottom < innerHeight - 60 && r.left > 0 && r.right < innerWidth; });
-    if(vis.length) popBalloon(vis[(Math.random()*vis.length)|0]);
+    const vis = popTargets(".bl.bx");
+    if(vis.length) popBalloon(vis[0]);
   }, 1500 + k*650 + Math.random()*250));
 }
 // candles bujhne par har baar 5 balloons phatte hain (kam hon to box se naye nikal kar phatte hain)
 function popSome(n){
-  const vis = ()=>[...shower.querySelectorAll(".bl.bx,.bl.sd")].filter(b=>{ if(b._popped) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.top > 30 && r.bottom < innerHeight - 40 && r.left > 0 && r.right < innerWidth; });
-  const go = (list, k)=>{ list.sort(()=>Math.random() - .5).slice(0, k).forEach((b, i)=>popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) popBalloon(b); }, i * 150))); return Math.min(k, list.length); };
-  const got = go(vis(), n);
+  const go = (list, k)=>{ list.slice(0, k).forEach((b, i)=>popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) popBalloon(b); }, i * 130))); return Math.min(k, list.length); };
+  const got = go(popTargets(".bl.bx,.bl.sd"), n);
   if(got < n){
     burstBalloons(n - got + 2, true);
-    popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) go(shower.querySelectorAll(".bl.bx").length ? [...shower.querySelectorAll(".bl.bx")].filter(b=>{ const r = b.getBoundingClientRect(); return !b._popped && r.width > 0 && r.top > 30 && r.bottom < innerHeight - 40; }) : [], n - got); }, 1900));
+    popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) go(popTargets(".bl.bx"), n - got); }, 1900));
   }
 }
 // kisi bhi balloon par tap/click karein to wo phat jata hai
