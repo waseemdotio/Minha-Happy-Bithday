@@ -1933,6 +1933,16 @@ function autoPopBalloons(n){
     if(vis.length) popBalloon(vis[(Math.random()*vis.length)|0]);
   }, 1500 + k*650 + Math.random()*250));
 }
+// candles bujhne par har baar 5 balloons phatte hain (kam hon to box se naye nikal kar phatte hain)
+function popSome(n){
+  const vis = ()=>[...shower.querySelectorAll(".bl.bx,.bl.sd")].filter(b=>{ if(b._popped) return false; const r = b.getBoundingClientRect(); return r.width > 0 && r.top > 30 && r.bottom < innerHeight - 40 && r.left > 0 && r.right < innerWidth; });
+  const go = (list, k)=>{ list.sort(()=>Math.random() - .5).slice(0, k).forEach((b, i)=>popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) popBalloon(b); }, i * 150))); return Math.min(k, list.length); };
+  const got = go(vis(), n);
+  if(got < n){
+    burstBalloons(n - got + 2, true);
+    popTimers.push(setTimeout(()=>{ if(document.body.classList.contains("open")) go(shower.querySelectorAll(".bl.bx").length ? [...shower.querySelectorAll(".bl.bx")].filter(b=>{ const r = b.getBoundingClientRect(); return !b._popped && r.width > 0 && r.top > 30 && r.bottom < innerHeight - 40; }) : [], n - got); }, 1900));
+  }
+}
 // kisi bhi balloon par tap/click karein to wo phat jata hai
 document.addEventListener("pointerdown", e=>{
   if(!document.body.classList.contains("open")) return;
@@ -2016,7 +2026,7 @@ function blowOut(){
   stopMic(); stopEar();
   if(!document.body.classList.contains("open") || cakeEl.classList.contains("out")) return;
   cakeEl.classList.add("blowing");
-  setTimeout(()=>{ cakeEl.classList.remove("blowing"); cakeEl.classList.add("out"); smokePuffs(); setBlow("\u{1F525} Dobara jalayein"); toast("\u{1F389} Candles bujh gayin! Ab ek wish maang lein \u2728"); if(!REDUCED) burst(); }, 380);
+  setTimeout(()=>{ cakeEl.classList.remove("blowing"); cakeEl.classList.add("out"); smokePuffs(); setBlow("\u{1F525} Dobara jalayein"); toast("\u{1F389} Candles bujh gayin! Ab ek wish maang lein \u2728"); if(!REDUCED) burst(); popSome(5); }, 380);
 }
 function relight(){ stopMic(); cakeEl.classList.remove("out","blowing"); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); startEar(); }
 async function listenBlow(){
