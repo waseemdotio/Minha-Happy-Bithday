@@ -1035,10 +1035,53 @@ h1 small,h1 b{opacity:0;transform:translateY(-14px);transition:opacity .9s .9s,t
 .cake::after{content:"";position:absolute;left:50%;bottom:-30px;width:250px;height:46px;margin-left:-125px;background:radial-gradient(ellipse at 50% 45%,rgba(255,240,170,.9),rgba(255,200,90,.35) 45%,rgba(255,200,90,0) 72%);filter:blur(4px);z-index:-1;pointer-events:none}
 .bl.bx,.bl.sd{pointer-events:auto}
 </style>
+<style id="v5">
+/* ===== v5: dosra banda aa kar gift box kholta hai aur uske side par khara rehta hai ===== */
+#guy{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0}
+#guy.on{opacity:1}
+#guy svg{display:block;width:100%;height:100%;overflow:visible}
+.gy-body{animation:gyBreath 2.4s ease-in-out infinite}
+@keyframes gyBreath{50%{transform:translateY(-1.4px)}}
+.gy-armL{transform-origin:13px 52px;transition:transform .35s}.gy-armR{transform-origin:47px 52px;transition:transform .35s}
+#guy.walk .gy-body{animation:gyBob .46s ease-in-out infinite}
+@keyframes gyBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+#guy.walk .gy-legL{animation:gyStep .46s ease-in-out infinite}
+#guy.walk .gy-legR{animation:gyStep .46s ease-in-out infinite -.23s}
+@keyframes gyStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#guy.walk .gy-armL{animation:gySwA .46s ease-in-out infinite alternate}
+#guy.walk .gy-armR{animation:gySwB .46s ease-in-out infinite alternate}
+@keyframes gySwA{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes gySwB{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+#guy.reach .gy-armR{transform:rotate(-165deg)}
+#guy.cheer .gy-armR{transform:rotate(-160deg)}#guy.cheer .gy-armL{transform:rotate(160deg)}
+.gy-eyes{transition:transform .3s}#guy.face .gy-eyes{transform:translateX(1.8px)}
+.gy-eye{transform-box:fill-box;transform-origin:center;animation:gyBlink 4s infinite}
+@keyframes gyBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.gy-mo{opacity:0}#guy.cheer .gy-mo{opacity:1}#guy.cheer .gy-sm{opacity:0}
+.gy-say{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%) scale(.6);white-space:nowrap;background:#fff;color:#4a1a73;font:800 .8rem Nunito,system-ui,sans-serif;padding:5px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s}
+.gy-say:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+#guy.say .gy-say{opacity:1;transform:translateX(-50%) scale(1)}
+#guy.scared .gy-armL{transform:rotate(155deg)}#guy.scared .gy-armR{transform:rotate(-155deg)}
+#guy.scared .gy-mo{opacity:1}#guy.scared .gy-sm{opacity:0}#guy.scared .gy-eye{animation:none;transform:scale(1.7)}
+#guy.scared .gy-body{animation:gyShiver .08s linear infinite alternate}
+@keyframes gyShiver{from{transform:translateX(-1.2px)}to{transform:translateX(1.2px)}}
+@media (prefers-reduced-motion:reduce){.gy-body,.gy-eye{animation:none}}
+</style>
+<style id="v6">
+/* v6: dono pictures bari + banda hath se box kholta hai aur shock ho jata hai */
+.photo{--phv:clamp(58px,12svh,148px)}
+@media (max-height:720px){.photo{--phv:clamp(52px,11.2svh,110px)}}
+@media (min-width:700px){.photo{--phv:clamp(105px,20svh,200px)}}
+@media (max-height:780px){.photo{--phv:clamp(50px,10.7svh,105px)}}
+@media (min-width:700px) and (max-height:780px){.photo{--phv:clamp(88px,15.6svh,138px)}}
+#guy.reach .gy-armR{transform:rotate(-90deg)}#guy.push .gy-armR{transform:rotate(-101deg)}
+#guy.shock .gy-armL{transform:rotate(145deg)}#guy.shock .gy-armR{transform:rotate(-145deg)}
+#guy.shock .gy-mo{opacity:1}#guy.shock .gy-sm{opacity:0}#guy.shock .gy-eye{animation:none;transform:scale(1.7)}
+</style>
 </head>
 <body>
 <div class="scene">
-  <h1><small>Happy Birthday</small><div class="photo" id="photo"></div><b id="nm">Minha Fatima</b></h1>
+  <h1><small>Happy Birthday</small><b id="nm">Minha Fatima</b><div class="photo" id="photo"></div></h1>
   <div class="stage">
     <div class="rise">
     <div class="cake" id="cake"><button class="blowbtn" id="blowBtn" type="button">🌬️ Candles bujhayein</button>
@@ -1682,7 +1725,7 @@ if(skipBtn) skipBtn.addEventListener("click", closeGate);
 addEventListener("hashchange", ()=>{ if(location.hash === "#gift"){ closeGate(); } });
 
 // birthday sound: melody (WebAudio) + spoken wish
-let actx = null, master = null;
+let actx = null, master = null, duck = null;
 const N = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
 const TUNE = [
   ["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
@@ -1696,7 +1739,7 @@ function playMelody(){
   actx = new AC();
   const ctxNow = actx;
   setTimeout(()=>{ if(actx === ctxNow && ctxNow.state !== "running") unlockAudioOnTouch(); }, 400);
-  master = actx.createGain(); master.gain.setValueAtTime(.18, actx.currentTime); master.gain.linearRampToValueAtTime(.7, actx.currentTime + 4); master.connect(actx.destination);   // quiet while the voice speaks, then louder
+  master = actx.createGain(); master.gain.setValueAtTime(.18, actx.currentTime); master.gain.linearRampToValueAtTime(.7, actx.currentTime + 4); duck = actx.createGain(); master.connect(duck); duck.connect(actx.destination);   // quiet while the voice speaks, then louder
   let t = actx.currentTime + .15; const beat = .5;
   TUNE.forEach(([n,b])=>{
     const d = b*beat;
@@ -1751,7 +1794,7 @@ if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged = function(){};
 function stopSound(){
   clearTimeout(wishTimer); clearTimeout(capTimer); showCaption(false);
   if("speechSynthesis" in window) speechSynthesis.cancel();
-  if(actx){ try{ master.gain.setTargetAtTime(0,actx.currentTime,.05); const c = actx; setTimeout(()=>c.close(),300);}catch(e){} actx = null; }
+  if(actx){ try{ master.gain.setTargetAtTime(0,actx.currentTime,.05); const c = actx; setTimeout(()=>c.close(),300);}catch(e){} actx = null; duck = null; }
 }
 
 // open / close
@@ -1874,8 +1917,8 @@ function ensurePopCtx(){
   try{
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
     popCtx = new AC(); const comp = popCtx.createDynamicsCompressor();
-    comp.threshold.value = -8; comp.ratio.value = 6;
-    popMaster = popCtx.createGain(); popMaster.gain.value = 2.8; popMaster.connect(comp); comp.connect(popCtx.destination);
+    comp.threshold.value = -4; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = .001; comp.release.value = .12;
+    popMaster = popCtx.createGain(); popMaster.gain.value = 2.4; const sh = popCtx.createWaveShaper(), cv2 = new Float32Array(2048); for(let i=0;i<2048;i++){ cv2[i] = Math.tanh(2.2*(i/1024-1)); } sh.curve = cv2; sh.oversample = "4x"; popMaster.connect(sh); sh.connect(comp); comp.connect(popCtx.destination);
     return true;
   }catch(e){ return false; }
 }
@@ -1893,18 +1936,24 @@ function popAudio(){
   if(popCtx.state !== "running"){ popCtx.resume(); return false; }
   return true;
 }
+function duckMusic(){   // dhamake ke waqt music neeche, taake pop saaf aur zor se sunai de
+  if(!actx || !duck) return;
+  try{ const t = actx.currentTime, g = duck.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(.08, t + .01); g.linearRampToValueAtTime(1, t + .9); }catch(e){}
+}
 function popSound(){
-  popUntil = performance.now() + 450;                 // mic is awaaz ko taali na samjhe
+  popUntil = performance.now() + 800;                 // mic is awaaz ko taali na samjhe
   if(!popAudio()) return;
-  const c = popCtx, t = c.currentTime, len = Math.floor(c.sampleRate * .25), nb = c.createBuffer(1, len, c.sampleRate), d = nb.getChannelData(0);
-  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.exp(-i / (c.sampleRate * .04));
-  const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
-  src.buffer = nb; hp.type = "highpass"; hp.frequency.value = 600; g.gain.value = 1;
-  src.connect(hp); hp.connect(g); g.connect(popMaster); src.start(t);
-  const o = c.createOscillator(), og = c.createGain();
-  o.type = "sine"; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(40, t + .13);
-  og.gain.setValueAtTime(1, t); og.gain.exponentialRampToValueAtTime(.001, t + .18);
-  o.connect(og); og.connect(popMaster); o.start(t); o.stop(t + .2);
+  const c = popCtx, t = c.currentTime, sr = c.sampleRate;
+  duckMusic();
+  const noise = (sec, tau, amp)=>{ const n = Math.floor(sr*sec), b = c.createBuffer(1, n, sr), d = b.getChannelData(0); for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(sr*tau)) * amp; const s0 = c.createBufferSource(); s0.buffer = b; return s0; };
+  const tone = (type, f0, f1, dur, vol)=>{ const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur*.6); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(popMaster); o.start(t); o.stop(t + dur + .02); };
+  const click = noise(.02, .006, 3);                                   // 1) tez "tak" (full volume)
+  click.connect(popMaster); click.start(t);
+  const crack = noise(.5, .07, 1.5), lp = c.createBiquadFilter();       // 2) phatne ka "crack" (lamba aur bhari)
+  lp.type = "lowpass"; lp.frequency.setValueAtTime(10000, t); lp.frequency.exponentialRampToValueAtTime(1500, t + .3);
+  crack.connect(lp); lp.connect(popMaster); crack.start(t);
+  tone("triangle", 520, 90, .16, 1.4);                                 // 3) beech ka dhamaka (phone speaker par bhi sunai deta hai)
+  tone("sine", 160, 32, .4, 2);                                        // 4) neeche ki gunj
 }
 function popFx(x, y, col, w0){
   const w = Math.max(w0, 64);                           // chhote balloon ka blast bhi bara nazar aaye
@@ -1940,12 +1989,12 @@ function popBalloon(el){
   const r = el.getBoundingClientRect(); if(!r.width) return;
   const x = r.left + r.width/2, y = r.top + r.height*.35, col = el.dataset.col || "#ff3d8b";
   el.getAnimations().forEach(a=>a.cancel()); el.remove();
-  popFx(x, y, col, r.width); popSound();
+  popFx(x, y, col, r.width); popSound(); if(typeof guyScare === "function") guyScare();
   if(navigator.vibrate){ try{ navigator.vibrate(25); }catch(e){} }
 }
 // box khulne par box se nikalte hue 5 balloons khud phatte hain
 function popTargets(sel){
-  const blocked = [hit, cakeEl, document.querySelector("h1"), document.getElementById("toast")].filter(Boolean).map(e=>e.getBoundingClientRect());
+  const blocked = [hit, cakeEl, guyEl, document.querySelector("h1"), document.getElementById("toast")].filter(Boolean).map(e=>e.getBoundingClientRect());
   const hr = hit.getBoundingClientRect(), cr = cakeEl.getBoundingClientRect();
   blocked.push({left:Math.min(hr.left, cr.left), right:Math.max(hr.right, cr.right), top:cr.top - 40, bottom:hr.top});   // box ka dhakkan + cake wali patti
   const shuf = a=>a.sort(()=>Math.random() - .5);
@@ -2094,7 +2143,62 @@ function toggleBox(){
   if(open){ playMelody(); speakWish(); releasePhotoBalloons(); }
   if(open && !REDUCED){ burstFlowers(120); burstChocolates(70); burstBalloons(24, true); startSide(); autoPopBalloons(5); setTimeout(()=>{ burstFlowers(70); burstChocolates(45); }, 1100); setTimeout(burst, 500); }
 }
-hit.addEventListener("click", toggleBox);
+// ===== dosra banda: box ke paas aata hai, box kholta hai, phir uske side par khara rehta hai =====
+const guyEl = document.createElement("div"); guyEl.id = "guy";
+guyEl.innerHTML = '<svg viewBox="0 0 60 120" aria-hidden="true"><ellipse cx="30" cy="116" rx="19" ry="4" fill="rgba(0,0,0,.28)"/><g class="gy-legL"><rect x="21" y="78" width="8" height="30" rx="4" fill="#2b3a67"/><ellipse cx="24.5" cy="109" rx="7.5" ry="4.2" fill="#fff" stroke="#3a1060"/></g><g class="gy-legR"><rect x="31" y="78" width="8" height="30" rx="4" fill="#2b3a67"/><ellipse cx="35.5" cy="109" rx="7.5" ry="4.2" fill="#fff" stroke="#3a1060"/></g><g class="gy-body"><g class="gy-armL"><rect x="9" y="50" width="8" height="27" rx="4" fill="#ff5fa2"/><circle cx="13" cy="79" r="4.6" fill="#f2c29b"/></g><g class="gy-armR"><rect x="43" y="50" width="8" height="27" rx="4" fill="#ff5fa2"/><circle cx="47" cy="79" r="4.6" fill="#f2c29b"/></g><rect x="15" y="46" width="30" height="36" rx="10" fill="#2ec4b6"/><rect x="15" y="63" width="30" height="5" fill="#ffc65c"/><rect x="26" y="40" width="8" height="9" fill="#f2c29b"/><circle cx="15.5" cy="32" r="3" fill="#f2c29b"/><circle cx="44.5" cy="32" r="3" fill="#f2c29b"/><circle cx="30" cy="31" r="15" fill="#f2c29b"/><path d="M15 30C14 18 23 14 30 14C37 14 46 18 45 30C43 25 38 22 30 22C22 22 17 25 15 30Z" fill="#2a1a14"/><g class="gy-eyes"><circle class="gy-eye" cx="24.5" cy="32" r="2" fill="#2a1a14"/><circle class="gy-eye" cx="35.5" cy="32" r="2" fill="#2a1a14"/></g><circle cx="20.5" cy="38" r="2.8" fill="#ff7ab8" opacity=".5"/><circle cx="39.5" cy="38" r="2.8" fill="#ff7ab8" opacity=".5"/><path class="gy-sm" d="M25 38Q30 43 35 38" stroke="#8a3b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse class="gy-mo" cx="30" cy="40" rx="4" ry="3.2" fill="#8a3b2b"/><polygon points="30,0 20,19 40,19" fill="#ff2d6f" stroke="#fff" stroke-width="1"/><path d="M25.5 10L34.5 10M22.8 15L37.2 15" stroke="#ffd23f" stroke-width="2"/><circle cx="30" cy="1.5" r="3.2" fill="#ffd23f"/></g></svg><div class="gy-say">Wow! \u{1F632}</div>'; document.body.appendChild(guyEl);
+let guyState = "away", guyT = [], gyEnd = 0, gyRaf = 0;
+const gyAfter = (ms, f)=>guyT.push(setTimeout(f, ms));
+function placeGuy(){
+  const h = hit.getBoundingClientRect(), cx = h.left + h.width/2, feet = h.top + h.height/2 + 86;
+  let gh = Math.max(130, Math.min(215, h.height*1.4)), gw = gh/2;
+  const free = cx - 96 - 2; if(free < gw){ gw = Math.max(40, free); gh = gw*2; }
+  guyEl.style.cssText = `width:${gw}px;height:${gh}px;left:${cx - 96 - gw}px;top:${feet - gh}px`;
+}
+function trackGuy(ms){   // box ki jagah badalne (photos aane) par banda sath sath apni jagah rakhe
+  gyEnd = Math.max(gyEnd, performance.now() + ms); if(gyRaf) return;
+  (function f(){ placeGuy(); gyRaf = (performance.now() < gyEnd && guyState !== "away") ? requestAnimationFrame(f) : 0; })();
+}
+addEventListener("resize", ()=>{ if(guyState !== "away") trackGuy(300); });
+function gyHop(){ if(!REDUCED) guyEl.firstChild.animate([{transform:"translateY(0)"},{transform:"translateY(-16px)",offset:.45},{transform:"translateY(0)"}], {duration:450, easing:"ease-out"}); }
+let gyScT = 0;
+function guyScare(){   // balloon phatne par banda dar jata hai
+  if(guyState === "away" || guyState === "walking") return;
+  guyEl.classList.add("scared","say"); guyEl.querySelector(".gy-say").textContent = "Aaaah! \u{1F631}";
+  if(!REDUCED) guyEl.firstChild.animate([{transform:"translate(0,0)"},{transform:"translate(-9px,-14px)",offset:.15},{transform:"translate(6px,-4px)",offset:.3},{transform:"translate(-5px,-8px)",offset:.45},{transform:"translate(4px,-2px)",offset:.6},{transform:"translate(-2px,-3px)",offset:.8},{transform:"translate(0,0)"}], {duration:650, easing:"ease-out"});
+  clearTimeout(gyScT);
+  gyScT = setTimeout(()=>{ guyEl.classList.remove("scared","say"); guyEl.querySelector(".gy-say").textContent = "Wow! \u{1F632}"; }, 1100);
+}
+function guyReach(){
+  guyState = "reach"; trackGuy(3500);
+  guyEl.classList.add("face");
+  gyAfter(350, ()=>guyEl.classList.add("reach"));                       // haath box ki taraf
+  gyAfter(1000, ()=>{ guyEl.classList.add("push"); });                  // haath se box ko dhakka
+  gyAfter(1100, ()=>{ if(!document.body.classList.contains("open")) toggleBox(); });
+  gyAfter(1500, ()=>{
+    guyEl.classList.remove("reach","push","face"); guyEl.classList.add("shock","say"); guyState = "standing";   // shock!
+    if(!REDUCED) guyEl.firstChild.animate([{transform:"translate(0,0)"},{transform:"translate(-12px,-20px)",offset:.3},{transform:"translate(-6px,-2px)",offset:.7},{transform:"translate(0,0)"}], {duration:700, easing:"ease-out"});
+  });
+  gyAfter(4200, ()=>guyEl.classList.remove("say"));
+  gyAfter(4600, ()=>guyEl.classList.remove("shock"));
+}
+function guyOpensBox(delay){
+  if(guyState !== "away") return; guyState = "walking";
+  const hint = document.querySelector(".hint"); if(hint) hint.textContent = "Koi aap ka gift box kholne aa raha hai \u{1F6B6}\u{1F381}";
+  gyAfter(delay || 0, ()=>{
+    trackGuy(600); placeGuy(); guyEl.classList.add("on");
+    if(REDUCED){ gyAfter(300, guyReach); return; }
+    const dx = parseFloat(guyEl.style.left) + parseFloat(guyEl.style.width) + 24;
+    guyEl.classList.add("walk");
+    guyEl.animate([{transform:`translateX(${-dx}px)`},{transform:"translateX(0)"}], {duration:Math.max(1800, Math.min(3600, dx*11)), easing:"linear"})
+      .onfinish = ()=>{ guyEl.classList.remove("walk"); guyReach(); };
+  });
+}
+function onBoxClick(){
+  if(document.body.classList.contains("open")){ toggleBox(); return; }   // band karna pehle jaisa
+  if(guyState === "away") guyOpensBox(0);
+  else if(guyState === "standing") guyReach();                            // banda wahin khara hai: wo dobara kholta hai
+}
+hit.addEventListener("click", onBoxClick);
 
 // first touch after an automatic opening: start the music and the spoken wish (browsers need a touch for sound)
 let unlockBound = false;
@@ -2114,8 +2218,8 @@ function unlockAudioOnTouch(){
 
 // scanning the QR code: the box opens by itself and the chocolate comes out
 function autoOpenBox(delay){
-  const h = document.querySelector(".hint"); if(h) h.textContent = "Aapka surprise khul raha hai 🎁";
-  const run = function(){ setTimeout(function(){ if(!document.body.classList.contains("open")) toggleBox(); }, delay || 1000); };
+  const h = document.querySelector(".hint"); if(h) h.textContent = "Koi aap ka gift box kholne aa raha hai 🚶🎁";
+  const run = function(){ guyOpensBox(delay || 1000); };
   if(document.readyState === "complete") run(); else addEventListener("load", run, {once:true});
 }
 if(!gate.isConnected){ locationThenBox(); }   // no popup (scan / phone): open at once; otherwise it opens when the popup closes
