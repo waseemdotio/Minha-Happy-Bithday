@@ -1078,6 +1078,30 @@ h1 small,h1 b{opacity:0;transform:translateY(-14px);transition:opacity .9s .9s,t
 #guy.shock .gy-armL{transform:rotate(145deg)}#guy.shock .gy-armR{transform:rotate(-145deg)}
 #guy.shock .gy-mo{opacity:1}#guy.shock .gy-sm{opacity:0}#guy.shock .gy-eye{animation:none;transform:scale(1.7)}
 </style>
+<style id="v7">
+/* ===== v7: (1) candles wala button hamesha upar, bara aur saaf  (2) banda box khud utha kar lata hai  (3) phoonk par phool ===== */
+#blowBtn{position:fixed;left:0;top:0;bottom:auto;z-index:66;transform:none;transform-origin:50% 100%;
+  white-space:normal;text-align:center;max-width:min(88vw,340px);
+  font:800 15px/1.25 Nunito,system-ui,sans-serif;color:#2b0f4a;padding:10px 18px;border-radius:999px;
+  background:linear-gradient(135deg,#fff3b0,#ffc23d 55%,#ff9f1c);border:2px solid #fff;
+  box-shadow:0 0 0 3px rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.4),0 0 24px rgba(255,214,102,.9);
+  text-shadow:0 1px 0 rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s;
+  animation:blowPulse 1.3s ease-in-out infinite alternate}
+.open #blowBtn{opacity:1;pointer-events:auto;transition:opacity .5s 2.4s}
+@keyframes blowPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (max-width:380px){#blowBtn{font-size:14px;padding:9px 14px}}
+@media (prefers-reduced-motion:reduce){#blowBtn{animation:none}}
+/* box pehle chhupa rehta hai: banda utha kar lata hai */
+.hit{visibility:hidden}
+body.boxon .hit{visibility:visible}
+.hit.carry{animation:carryBob .46s ease-in-out infinite}
+@keyframes carryBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+#guy.under{z-index:1}
+#guy.carry .gy-armL{transform:rotate(var(--ca,24deg))}
+#guy.carry .gy-armR{transform:rotate(calc(-1 * var(--ca,24deg)))}
+#guy.carry.walk .gy-armL{animation:none;transform:rotate(var(--ca,24deg))}
+#guy.carry.walk .gy-armR{animation:none;transform:rotate(calc(-1 * var(--ca,24deg)))}
+</style>
 </head>
 <body>
 <div class="scene">
@@ -1104,7 +1128,7 @@ h1 small,h1 b{opacity:0;transform:translateY(-14px);transition:opacity .9s .9s,t
     </button>
   </div>
   <div class="bottom">
-    <p class="hint">Gift box par click karein 🎁</p>
+    <p class="hint">Koi aap ka gift box lekar aa raha hai 🚶🎁</p>
     <p class="wish" id="wish"></p>
   </div>
 </div>
@@ -1623,7 +1647,7 @@ function flowerSVG(c){
   for(let k=0;k<6;k++) p += `<ellipse rx="6" ry="11" cy="-10" fill="${c}" transform="rotate(${k*60})"/>`;
   return `<svg viewBox="-24 -24 48 48" width="100%" height="100%">${p}<circle r="6" fill="#ffc65c"/></svg>`;
 }
-function burstFlowers(total){
+function burstFlowers(total, again){
   total = total || 120;
   const r = hit.getBoundingClientRect(), H = innerHeight;
   const ox = r.left + r.width/2, oy = r.top + 50;
@@ -1639,12 +1663,14 @@ function burstFlowers(total){
     const endX = settle ? ox + (i%2?1:-1)*(95 + Math.random()*Math.min(70,innerWidth/2-100)) : ox + dx;
     const endY = settle ? r.bottom - 22 - Math.random()*18 : H + 60;
     const rot = (Math.random()-.5)*720;
-    el.animate([
+    const fa = el.animate([
       {transform:`translate(${ox}px,${oy}px) scale(.2) rotate(0deg)`,opacity:1},
       {transform:`translate(${ox+dx*.45}px,${peak}px) scale(1) rotate(${rot*.4}deg)`,opacity:1,offset:.3,easing:"ease-in"},
       {transform:`translate(${endX}px,${endY}px) scale(${settle?.85:1}) rotate(${rot}deg)`,opacity:1}
     ],{duration:settle?2200+Math.random()*800:3200+Math.random()*3200,delay:500+Math.random()*700,easing:"cubic-bezier(.2,.7,.4,1)",fill:"both"});
+    if(again){ if(settle) el.classList.add("fl-s"); else fa.onfinish = ()=>el.remove(); }
   }
+  if(again){ const stl = shower.querySelectorAll(".fl-s"); for(let j=0;j<stl.length-60;j++) stl[j].remove(); }
 }
 
 // chocolate shower: many Dairy Milk bars and chocolate pieces fly out of the box, like the flowers
@@ -1705,7 +1731,7 @@ function tick(){
 // QR gate: scanning the code opens this same page with #gift, which skips the popup
 const gate = document.getElementById("gate");
 // scan ke baad: pehle office-distance (location) screen ek baar, uske baad gift box
-function locationThenBox(){ OfficeLoc.start(function(){ autoOpenBox(600); }); }
+function locationThenBox(){ try{ OfficeLoc.start(function(){ autoOpenBox(600); }); }catch(e){ autoOpenBox(600); } }
 function closeGate(){ gate.classList.add("gone"); setTimeout(()=>gate.remove(), 600); locationThenBox(); }
 const isPhone = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) <= 900;
 let AUTO_OPEN = false;
@@ -1801,6 +1827,7 @@ function stopSound(){
 const hit = document.getElementById("hit");
 const boxEl = document.querySelector(".box"), stageEl = document.querySelector(".stage"), cakeEl = document.getElementById("cake"), blowBtn = document.getElementById("blowBtn");
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.body.appendChild(blowBtn);   // cake ke bahar: scale/clip na ho, hamesha upar nazar aaye
 let boxT = 0, pbT = 0, mic = null;
 
 // box seedha aap ki taraf ghoomta hai, aur cake uske munh (rim) se nikalta hai
@@ -1886,6 +1913,20 @@ function startSide(){
 
 // candles: cake par tap karein, ya button dabayen aur mic mein phoonk maarein
 function setBlow(t){ blowBtn.textContent = t; }
+let blowRaf = 0;
+function placeBlow(){
+  const w = document.getElementById("wish"), rg = document.createRange(); rg.selectNodeContents(w);
+  const wr = rg.getBoundingClientRect(), hb = hitBox();
+  if(!wr.width) return;
+  const bw = blowBtn.offsetWidth, bh = blowBtn.offsetHeight, m = 8;
+  const x = Math.max(bw/2 + m, Math.min(innerWidth - bw/2 - m, hb.left + hb.width/2));   // box ke samne (beech mein)
+  const y = Math.max(bh + m, wr.top - 10);                                                 // "May this year..." se thora upar
+  blowBtn.style.left = (x - bw/2) + "px"; blowBtn.style.top = (y - bh) + "px";
+}
+function trackBlow(){
+  cancelAnimationFrame(blowRaf);
+  (function f(){ if(!document.body.classList.contains("open")){ blowRaf = 0; return; } placeBlow(); blowRaf = requestAnimationFrame(f); })();
+}
 function stopMic(){ if(!mic) return; cancelAnimationFrame(mic.raf); clearTimeout(mic.t); mic.s.getTracks().forEach(k=>k.stop()); try{ mic.c.close(); }catch(e){} mic = null; }
 function toast(t, ms){
   let c = document.getElementById("toast");
@@ -2102,7 +2143,7 @@ function blowOut(){
   stopMic(); stopEar();
   if(!document.body.classList.contains("open") || cakeEl.classList.contains("out")) return;
   cakeEl.classList.add("blowing");
-  setTimeout(()=>{ cakeEl.classList.remove("blowing"); cakeEl.classList.add("out"); smokePuffs(); setBlow("\u{1F525} Dobara jalayein"); toast("\u{1F389} Candles bujh gayin! Ab ek wish maang lein \u2728"); if(!REDUCED) burst(); popSome(5); }, 380);
+  setTimeout(()=>{ cakeEl.classList.remove("blowing"); cakeEl.classList.add("out"); smokePuffs(); setBlow("\u{1F525} Dobara jalayein"); toast("\u{1F389} Candles bujh gayin! Ab ek wish maang lein \u2728"); if(!REDUCED){ burst(); burstFlowers(170, true); setTimeout(()=>{ if(document.body.classList.contains("open")) burstFlowers(110, true); }, 900); } popSome(5); }, 380);
 }
 function relight(){ stopMic(); cakeEl.classList.remove("out","blowing"); setBlow("\u{1F32C}\uFE0F Candles bujhayein"); startEar(); }
 async function listenBlow(){
@@ -2140,7 +2181,7 @@ function toggleBox(){
   stopSound(); relight(); clearTimeout(pbT);
   boxTurn(open);
   if(!open) document.querySelectorAll(".pb").forEach(el=>el.classList.remove("fly"));
-  if(open){ playMelody(); speakWish(); releasePhotoBalloons(); }
+  if(open){ playMelody(); speakWish(); releasePhotoBalloons(); trackBlow(); }
   if(open && !REDUCED){ burstFlowers(120); burstChocolates(70); burstBalloons(24, true); startSide(); autoPopBalloons(5); setTimeout(()=>{ burstFlowers(70); burstChocolates(45); }, 1100); setTimeout(burst, 500); }
 }
 // ===== dosra banda: box ke paas aata hai, box kholta hai, phir uske side par khara rehta hai =====
@@ -2148,11 +2189,20 @@ const guyEl = document.createElement("div"); guyEl.id = "guy";
 guyEl.innerHTML = '<svg viewBox="0 0 60 120" aria-hidden="true"><ellipse cx="30" cy="116" rx="19" ry="4" fill="rgba(0,0,0,.28)"/><g class="gy-legL"><rect x="21" y="78" width="8" height="30" rx="4" fill="#2b3a67"/><ellipse cx="24.5" cy="109" rx="7.5" ry="4.2" fill="#fff" stroke="#3a1060"/></g><g class="gy-legR"><rect x="31" y="78" width="8" height="30" rx="4" fill="#2b3a67"/><ellipse cx="35.5" cy="109" rx="7.5" ry="4.2" fill="#fff" stroke="#3a1060"/></g><g class="gy-body"><g class="gy-armL"><rect x="9" y="50" width="8" height="27" rx="4" fill="#ff5fa2"/><circle cx="13" cy="79" r="4.6" fill="#f2c29b"/></g><g class="gy-armR"><rect x="43" y="50" width="8" height="27" rx="4" fill="#ff5fa2"/><circle cx="47" cy="79" r="4.6" fill="#f2c29b"/></g><rect x="15" y="46" width="30" height="36" rx="10" fill="#2ec4b6"/><rect x="15" y="63" width="30" height="5" fill="#ffc65c"/><rect x="26" y="40" width="8" height="9" fill="#f2c29b"/><circle cx="15.5" cy="32" r="3" fill="#f2c29b"/><circle cx="44.5" cy="32" r="3" fill="#f2c29b"/><circle cx="30" cy="31" r="15" fill="#f2c29b"/><path d="M15 30C14 18 23 14 30 14C37 14 46 18 45 30C43 25 38 22 30 22C22 22 17 25 15 30Z" fill="#2a1a14"/><g class="gy-eyes"><circle class="gy-eye" cx="24.5" cy="32" r="2" fill="#2a1a14"/><circle class="gy-eye" cx="35.5" cy="32" r="2" fill="#2a1a14"/></g><circle cx="20.5" cy="38" r="2.8" fill="#ff7ab8" opacity=".5"/><circle cx="39.5" cy="38" r="2.8" fill="#ff7ab8" opacity=".5"/><path class="gy-sm" d="M25 38Q30 43 35 38" stroke="#8a3b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse class="gy-mo" cx="30" cy="40" rx="4" ry="3.2" fill="#8a3b2b"/><polygon points="30,0 20,19 40,19" fill="#ff2d6f" stroke="#fff" stroke-width="1"/><path d="M25.5 10L34.5 10M22.8 15L37.2 15" stroke="#ffd23f" stroke-width="2"/><circle cx="30" cy="1.5" r="3.2" fill="#ffd23f"/></g></svg><div class="gy-say">Wow! \u{1F632}</div>'; document.body.appendChild(guyEl);
 let guyState = "away", guyT = [], gyEnd = 0, gyRaf = 0;
 const gyAfter = (ms, f)=>guyT.push(setTimeout(f, ms));
+let guyMode = "stand", guyArm = 24;   // "carry": banda box ke center par (box uthaye), "stand": box ke left side par
+function hitBox(){   // box ki asli jagah (carry/scale animation ke bagair)
+  const st = stageEl.getBoundingClientRect(), hh = hit.offsetHeight;
+  return {left:st.left, width:st.width, top:st.bottom - hh, height:hh, bottom:st.bottom};
+}
+function guyGeom(){
+  const h = hitBox(), cx = h.left + h.width/2, feet = h.top + h.height/2 + 86;
+  let gh = Math.max(165, Math.min(265, h.height*1.7)), gw = gh/2;
+  const free = cx - 84 - 2; if(free < gw){ gw = Math.max(40, free); gh = gw*2; }
+  return {cx, feet, gw, gh};
+}
 function placeGuy(){
-  const h = hit.getBoundingClientRect(), cx = h.left + h.width/2, feet = h.top + h.height/2 + 86;
-  let gh = Math.max(130, Math.min(215, h.height*1.4)), gw = gh/2;
-  const free = cx - 96 - 2; if(free < gw){ gw = Math.max(40, free); gh = gw*2; }
-  guyEl.style.cssText = `width:${gw}px;height:${gh}px;left:${cx - 96 - gw}px;top:${feet - gh}px`;
+  const g = guyGeom(), left = guyMode === "carry" ? g.cx - g.gw/2 : g.cx - 84 - g.gw;
+  guyEl.style.cssText = `width:${g.gw}px;height:${g.gh}px;left:${left}px;top:${g.feet - g.gh}px;--ca:${guyArm}deg`;
 }
 function trackGuy(ms){   // box ki jagah badalne (photos aane) par banda sath sath apni jagah rakhe
   gyEnd = Math.max(gyEnd, performance.now() + ms); if(gyRaf) return;
@@ -2181,16 +2231,85 @@ function guyReach(){
   gyAfter(4200, ()=>guyEl.classList.remove("say"));
   gyAfter(4600, ()=>guyEl.classList.remove("shock"));
 }
+// sparkle / dhool ka chhota dhamaka (box zameen par rakhte hi)
+function poofFx(x, y, big){
+  if(REDUCED) return;
+  let L = document.getElementById("popfx");
+  if(!L){ L = document.createElement("div"); L.id = "popfx"; L.style.cssText = "position:fixed;inset:0;z-index:68;pointer-events:none;overflow:hidden"; document.body.appendChild(L); }
+  const n = big ? 18 : 8;
+  for(let k=0;k<n;k++){
+    const p = document.createElement("i"), a = (k/n)*Math.PI*2 + Math.random()*.5, d = (big?70:34) + Math.random()*(big?60:26), sz = 5 + Math.random()*(big?7:4), spark = big && k%3 === 0;
+    p.style.cssText = spark ? `position:absolute;left:${x}px;top:${y}px;font-style:normal;font-size:${14 + Math.random()*10}px;line-height:1` : `position:absolute;left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;margin:${-sz/2}px 0 0 ${-sz/2}px;border-radius:50%;background:${k%2 ? "#fff6c9" : "#ffc65c"};box-shadow:0 0 8px #ffe08a`;
+    if(spark) p.textContent = "\u2728";
+    L.appendChild(p);
+    const dx = Math.cos(a)*d, dy = Math.sin(a)*d*(big ? .8 : .45) - (big ? 24 : 4);
+    p.animate([{transform:"translate(0,0) scale(.4)",opacity:1},{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1,offset:.5},{transform:`translate(${dx*1.15}px,${dy + 26}px) scale(.3)`,opacity:0}], {duration:700 + Math.random()*400, easing:"ease-out"}).onfinish = ()=>p.remove();
+  }
+}
+const TILT_CARRY = "rotateX(-8deg) rotateY(0deg)", TILT_FRONT = "rotateX(-24deg) rotateY(0deg)";
+// banda chhota kiya hua box apne haathon mein utha kar chalta hua aata hai, zameen par rakhta hai, side par hota hai aur box poore size ka ho jata hai
+function carryIn(){
+  const g = guyGeom(), fr = document.querySelector(".f1"), lid = document.querySelector(".lid"), top = g.feet - g.gh;
+  // box ka poore size wala neeche ka kinara = zameen
+  boxEl.style.animation = "none"; boxEl.style.transition = "none"; boxEl.style.transform = TILT_FRONT; hit.style.transform = "none"; void hit.offsetWidth;
+  const groundY = fr.getBoundingClientRect().bottom;
+  // chhota karke haathon mein rakhne ki jagah naapo
+  const k = Math.max(.36, Math.min(.6, g.gh * .0021));
+  boxEl.style.transform = TILT_CARRY; hit.style.transform = `scale(${k})`; void hit.offsetWidth;
+  const f = fr.getBoundingClientRect(), l = lid.getBoundingClientRect();
+  const sl = Math.min(f.left, l.left), sr = Math.max(f.right, l.right), st = Math.min(f.top, l.top);
+  const hwU = ((sr - sl)/2) / (g.gw/60), xe = 30 - hwU;                              // box ka left kinara (banday ke units mein)
+  const th = Math.asin(Math.max(.12, Math.min(.7, (14 - xe)/29)));                   // haath box ke kinaron par pakrein
+  guyArm = Math.round(th*180/Math.PI);
+  const handsY = top + g.gh*(52 + 29*Math.cos(th))/120;
+  let dy = handsY - (f.top + .6*(f.bottom - f.top));
+  dy = Math.max(dy, top + g.gh*(50/120) - st);                                       // box banday ke chehre ko na dhake
+  const dx = g.cx - (sl + sr)/2, drop = groundY - (f.bottom + dy);
+  const pose = (x, y, sc)=>`translate(${x}px,${y}px) scale(${sc})`;
+  const D = g.cx + Math.max(g.gw, sr - sl)/2 + 40, T = Math.max(2200, Math.min(4200, D*10));
+  guyMode = "carry"; placeGuy();
+  hit.style.transform = pose(dx - D, dy, k);
+  document.body.classList.add("boxon"); hit.classList.add("carry");
+  const say = guyEl.querySelector(".gy-say"); say.textContent = "Surprise! \u{1F381}";
+  guyEl.classList.add("on","walk","carry","under","say");
+  const aB = hit.animate([{transform:pose(dx - D, dy, k)},{transform:pose(dx, dy, k)}], {duration:T, easing:"linear", fill:"forwards"});
+  const aG = guyEl.animate([{transform:`translateX(${-D}px)`},{transform:"translateX(0)"}], {duration:T, easing:"linear"});
+  aG.onfinish = ()=>{ hit.style.transform = pose(dx, dy, k); aB.cancel(); putDown(); };
+
+  function putDown(){
+    guyEl.classList.remove("walk"); hit.classList.remove("carry");
+    boxEl.style.transition = "transform .5s ease"; boxEl.style.transform = TILT_FRONT;
+    const aD = hit.animate([{transform:pose(dx, dy, k)},{transform:pose(dx, dy + drop, k)}], {duration:480, easing:"cubic-bezier(.4,.1,.5,1)", fill:"forwards"});
+    guyEl.firstChild.animate([{transform:"translateY(0) scaleY(1)"},{transform:"translateY(9px) scaleY(.94)",offset:.55},{transform:"translateY(0) scaleY(1)"}], {duration:560, easing:"ease-in-out"});
+    aD.onfinish = ()=>{
+      hit.style.transform = pose(dx, dy + drop, k); aD.cancel();
+      const r = fr.getBoundingClientRect(); poofFx(r.left + r.width/2, r.bottom - 4, false);
+      guyEl.classList.remove("say"); say.textContent = "Wow! \u{1F632}";
+      gyAfter(180, stepAside);
+    };
+  }
+  function stepAside(){
+    guyMode = "stand"; guyEl.classList.remove("carry"); guyEl.classList.add("walk"); placeGuy();
+    const step = 84 + g.gw/2;
+    guyEl.animate([{transform:`translateX(${step}px)`},{transform:"translateX(0)"}], {duration:Math.max(700, Math.min(1100, step*6)), easing:"ease-in-out"})
+      .onfinish = ()=>{ guyEl.classList.remove("walk"); grow(); };
+  }
+  function grow(){
+    const aW = hit.animate([{transform:pose(dx, dy + drop, k)},{transform:"translate(0px,0px) scale(1)"}], {duration:700, easing:"cubic-bezier(.3,1.7,.5,1)", fill:"forwards"});
+    aW.onfinish = ()=>{
+      hit.style.transform = ""; aW.cancel();
+      const r = fr.getBoundingClientRect(); poofFx(r.left + r.width/2, r.bottom - 6, true);
+      guyEl.classList.remove("under"); gyAfter(350, guyReach);
+    };
+  }
+}
 function guyOpensBox(delay){
   if(guyState !== "away") return; guyState = "walking";
-  const hint = document.querySelector(".hint"); if(hint) hint.textContent = "Koi aap ka gift box kholne aa raha hai \u{1F6B6}\u{1F381}";
+  const hint = document.querySelector(".hint"); if(hint) hint.textContent = "Koi aap ka gift box lekar aa raha hai \u{1F6B6}\u{1F381}";
   gyAfter(delay || 0, ()=>{
-    trackGuy(600); placeGuy(); guyEl.classList.add("on");
-    if(REDUCED){ gyAfter(300, guyReach); return; }
-    const dx = parseFloat(guyEl.style.left) + parseFloat(guyEl.style.width) + 24;
-    guyEl.classList.add("walk");
-    guyEl.animate([{transform:`translateX(${-dx}px)`},{transform:"translateX(0)"}], {duration:Math.max(1800, Math.min(3600, dx*11)), easing:"linear"})
-      .onfinish = ()=>{ guyEl.classList.remove("walk"); guyReach(); };
+    trackGuy(600);
+    if(REDUCED){ document.body.classList.add("boxon"); guyMode = "stand"; placeGuy(); guyEl.classList.add("on"); gyAfter(300, guyReach); return; }
+    carryIn();
   });
 }
 function onBoxClick(){
@@ -2218,7 +2337,7 @@ function unlockAudioOnTouch(){
 
 // scanning the QR code: the box opens by itself and the chocolate comes out
 function autoOpenBox(delay){
-  const h = document.querySelector(".hint"); if(h) h.textContent = "Koi aap ka gift box kholne aa raha hai 🚶🎁";
+  const h = document.querySelector(".hint"); if(h) h.textContent = "Koi aap ka gift box lekar aa raha hai 🚶🎁";
   const run = function(){ guyOpensBox(delay || 1000); };
   if(document.readyState === "complete") run(); else addEventListener("load", run, {once:true});
 }
